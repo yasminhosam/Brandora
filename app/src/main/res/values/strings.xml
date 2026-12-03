@@ -645,4 +645,10 @@
     <string name="dashboard_no_trend_data">Not enough data for a trend yet.</string>
     <string name="dashboard_trend_current">This period</string>
     <string name="dashboard_trend_previous">Previous period</string>
+    <string name="customers_title">Customers</string>
+    <string name="customers_subtitle">People who contacted your business</string>
+    <string name="customers_empty_title">No customers yet</string>
+    <string name="customers_empty_body">Customers appear here after they message your WhatsApp number.</string>
+    <string name="customers_detail_title">Customer</string>
+    <string name="customers_load_more">Load more</string>
 </resources>
