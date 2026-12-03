@@ -57,6 +57,7 @@ private fun ApiResult.Error.specificCodeMessageRes(): Int? =
     when (errorCode) {
         // 404 causes: say WHICH resource is gone instead of the generic not-found text.
         "BUSINESS_NOT_FOUND" -> R.string.error_business_not_found
+        "BUSINESS_FAQ_NOT_FOUND" -> R.string.error_faq_not_found
         ImportErrorCodes.IMPORT_JOB_NOT_FOUND -> R.string.mapping_error_job_gone
         "PRODUCT_NOT_FOUND" -> R.string.error_product_not_found
         "VARIANT_NOT_FOUND" -> R.string.error_variant_not_found
