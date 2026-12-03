@@ -3,6 +3,7 @@ package com.yasminhosam.brandora.feature.inbox.domain.model
 import com.yasminhosam.brandora.core.network.ConversationStatusValues
 import com.yasminhosam.brandora.core.network.MessageStatusValues
 import com.yasminhosam.brandora.core.network.MessageTypeValues
+import com.yasminhosam.brandora.core.network.OrderSuggestionWarningValues
 import com.yasminhosam.brandora.core.network.SenderTypeValues
 import java.time.Instant
 
@@ -70,7 +71,9 @@ data class Customer(
     val id: String,
     /** International digits without "+", e.g. 201000000001. */
     val phone: String,
-    val name: String?
+    val name: String?,
+    /** Present on the customers endpoint; null when the customer came from a conversation. */
+    val createdAt: Instant? = null
 ) {
     /** Phone formatted for display; blank when the backend sent none. */
     val displayPhone: String get() = if (phone.isBlank()) "" else "+$phone"
@@ -94,6 +97,43 @@ data class ChatMessage(
     val hasText: Boolean get() = !content.isNullOrBlank()
 }
 
+/** A warning on one AI-suggested order line; unknown values stay visible as UNKNOWN. */
+enum class OrderSuggestionWarning {
+    LOW_STOCK, ITEM_UNAVAILABLE, UNKNOWN;
+
+    companion object {
+        fun from(raw: String?): OrderSuggestionWarning = when (raw) {
+            OrderSuggestionWarningValues.LOW_STOCK -> LOW_STOCK
+            OrderSuggestionWarningValues.ITEM_UNAVAILABLE -> ITEM_UNAVAILABLE
+            else -> UNKNOWN
+        }
+    }
+}
+
+data class OrderSuggestionItem(
+    val productId: String,
+    val variantId: String,
+    val productName: String,
+    val selectedOptions: Map<String, String>,
+    val quantity: Int,
+    val catalogUnitPrice: String?,
+    val trackInventory: Boolean,
+    val stockQuantity: Int?,
+    val available: Boolean,
+    val warnings: List<OrderSuggestionWarning>
+)
+
+/** AI-proposed order lines for the purchase message. Informational only: it never sets prices. */
+data class OrderSuggestion(
+    val sourceMessageId: String,
+    val revision: Int,
+    val discountRequest: String?,
+    val discountApproved: Boolean,
+    val currency: String?,
+    val estimatedTotal: String?,
+    val items: List<OrderSuggestionItem>
+)
+
 data class Conversation(
     val id: String,
     val customer: Customer,
@@ -102,10 +142,19 @@ data class Conversation(
     val handoffReason: String?,
     val lastMessageAt: Instant?,
     /** Present on list items only; null on a single-conversation read. */
-    val lastMessage: ChatMessage?
+    val lastMessage: ChatMessage?,
+    /** The customer message the backend flagged as purchase intent; null when there is none. */
+    val purchaseMessageId: String? = null,
+    val purchaseIntentAt: Instant? = null,
+    val purchaseRevision: Int? = null,
+    /** Present on a single-conversation read when the AI can suggest order lines. */
+    val orderSuggestion: OrderSuggestion? = null
 ) {
     /** The AI handed the chat over: the owner is expected to answer. */
     val needsOwnerReply: Boolean get() = !aiEnabled && handoffReason != null
+
+    /** The customer expressed a purchase intent; the owner can turn it into an order. */
+    val wantsToBuy: Boolean get() = !purchaseMessageId.isNullOrBlank()
 }
 
 /** One page of a newest-first list. [nextOffset] is null on the last page. */

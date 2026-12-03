@@ -9,12 +9,14 @@ import com.yasminhosam.brandora.core.network.HandoffReasonValues
 import com.yasminhosam.brandora.core.ui.messageRes
 import com.yasminhosam.brandora.feature.inbox.domain.model.ChatRules
 import com.yasminhosam.brandora.feature.inbox.domain.usecase.GetConversationUseCase
+import com.yasminhosam.brandora.feature.inbox.domain.usecase.GetCustomerUseCase
 import com.yasminhosam.brandora.feature.inbox.domain.usecase.GetMessagesUseCase
 import com.yasminhosam.brandora.feature.inbox.domain.usecase.SendMessageUseCase
 import com.yasminhosam.brandora.feature.inbox.domain.usecase.SetAiEnabledUseCase
 import com.yasminhosam.brandora.feature.inbox.presentation.util.appendDistinct
 import com.yasminhosam.brandora.feature.inbox.presentation.util.prependDistinct
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -22,6 +24,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val getConversation: GetConversationUseCase,
+    private val getCustomer: GetCustomerUseCase,
     private val getMessages: GetMessagesUseCase,
     private val sendMessage: SendMessageUseCase,
     private val setAiEnabled: SetAiEnabledUseCase,
@@ -30,6 +33,13 @@ class ChatViewModel @Inject constructor(
 
     private val conversationId: String =
         savedStateHandle.get<String>(ApiParams.CONVERSATION_ID).orEmpty()
+
+    private var hasResumed = false
+
+    private var customerSinceJob: Job? = null
+
+    /** Set once the record answered, so reopening the sheet does not refetch. */
+    private var customerSinceLoadedFor: String? = null
 
     init { loadFirstPage() }
 
@@ -44,13 +54,21 @@ class ChatViewModel @Inject constructor(
                 loadFirstPage()
             }
             ChatEvent.LoadOlderClicked -> loadOlder()
-            ChatEvent.HeaderClicked -> if (uiState.value.conversation != null) {
+            ChatEvent.HeaderClicked -> {
+                val conversation = uiState.value.conversation ?: return
                 setState { copy(showCustomerSheet = true) }
+                loadCustomerSince(conversation.customer.id)
             }
             ChatEvent.SheetDismissed -> setState { copy(showCustomerSheet = false) }
             ChatEvent.OpenWhatsAppClicked -> uiState.value.conversation?.customer?.phone
                 ?.takeIf { it.isNotBlank() }
                 ?.let { sendEffect(ChatEffect.OpenWhatsApp(it)) }
+            ChatEvent.ScreenResumed -> {
+                // The first resume comes with the initial load; later ones follow a return
+                // from the order form or detail.
+                if (!hasResumed) hasResumed = true else refreshConversation()
+            }
+            ChatEvent.MakeOrderClicked -> openOrderForm()
             is ChatEvent.ReplyChanged ->
                 setState { copy(draft = event.text, sendErrorRes = null) }
             ChatEvent.SendClicked -> send(uiState.value.draft, clearDraft = true)
@@ -81,13 +99,86 @@ class ChatViewModel @Inject constructor(
             setState {
                 copy(
                     conversation = conversation,
-                    messages = messages.items,
+                    messages = messages.items.distinctBy { it.id },
                     nextOffset = messages.nextOffset,
                     isLoading = false,
                     isRefreshing = false,
                     errorRes = null,
                     loadOlderErrorRes = null
                 )
+            }
+        }
+    }
+
+    /** Refreshes only the header; a background failure keeps the current conversation. */
+    private fun refreshConversation() {
+        viewModelScope.launch {
+            when (val result = getConversation(conversationId)) {
+                is ApiResult.Success -> setState {
+                    // The single read has no lastMessage; keep the one the list gave us.
+                    copy(
+                        conversation = result.data.copy(
+                            lastMessage = this.conversation?.lastMessage
+                        ),
+                        makeOrderErrorRes = null
+                    )
+                }
+                is ApiResult.Error -> Unit
+            }
+        }
+    }
+
+    /**
+     * The owner may have tapped on a stale badge. Re-read the conversation before opening the
+     * form so a handled purchase intent cannot create another order; the latest suggestion is
+     * read by the form from this same conversation.
+     */
+    private fun openOrderForm() {
+        val state = uiState.value
+        if (state.isOpeningOrder) return
+        setState { copy(isOpeningOrder = true, makeOrderErrorRes = null) }
+        viewModelScope.launch {
+            when (val result = getConversation(conversationId)) {
+                is ApiResult.Success -> {
+                    val conversation = result.data.copy(
+                        lastMessage = state.conversation?.lastMessage
+                    )
+                    val messageId = conversation.purchaseMessageId
+                    setState {
+                        copy(
+                            conversation = conversation,
+                            isOpeningOrder = false,
+                            makeOrderErrorRes = null
+                        )
+                    }
+                    if (!messageId.isNullOrBlank()) {
+                        sendEffect(ChatEffect.OpenOrderForm(messageId, conversationId))
+                    }
+                }
+                is ApiResult.Error -> setState {
+                    copy(
+                        isOpeningOrder = false,
+                        makeOrderErrorRes = result.messageRes()
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * The conversation's embedded customer has no createdAt, so the sheet asks for the customer
+     * record the first time it opens. A failure leaves the date out; the sheet still works.
+     */
+    private fun loadCustomerSince(customerId: String) {
+        if (customerSinceLoadedFor == customerId) return
+        customerSinceJob?.cancel()
+        customerSinceJob = viewModelScope.launch {
+            when (val result = getCustomer(customerId)) {
+                is ApiResult.Success -> {
+                    customerSinceLoadedFor = customerId
+                    setState { copy(customerSince = result.data.createdAt) }
+                }
+                is ApiResult.Error -> Unit
             }
         }
     }

@@ -7,6 +7,7 @@ import com.yasminhosam.brandora.core.network.ApiResult
 import com.yasminhosam.brandora.core.network.ConversationErrorCodes
 import com.yasminhosam.brandora.core.network.ExecuteErrorCodes
 import com.yasminhosam.brandora.core.network.ImportErrorCodes
+import com.yasminhosam.brandora.core.network.OrderErrorCodes
 import com.yasminhosam.brandora.core.network.StandardTargets
 import com.yasminhosam.brandora.core.network.ValidationErrorCodes
 
@@ -62,6 +63,18 @@ private fun ApiResult.Error.specificCodeMessageRes(): Int? =
         "PRODUCT_IMAGE_NOT_FOUND" -> R.string.error_product_image_not_found
         ConversationErrorCodes.CONVERSATION_NOT_FOUND -> R.string.chat_error_conversation_gone
         ConversationErrorCodes.WHATSAPP_WINDOW_CLOSED -> R.string.chat_error_window_closed
+        // Orders: each stable code gets its own explanation so the owner knows what to do next.
+        OrderErrorCodes.VALIDATION_ERROR -> R.string.error_bad_request
+        OrderErrorCodes.MESSAGE_NOT_FOUND -> R.string.order_error_message_not_found
+        OrderErrorCodes.ORDER_NOT_FOUND -> R.string.order_error_not_found
+        OrderErrorCodes.ORDER_ITEM_UNAVAILABLE -> R.string.order_error_item_unavailable
+        OrderErrorCodes.ORDER_NOT_PENDING -> R.string.order_error_not_pending
+        OrderErrorCodes.ORDER_NOT_IN_PROGRESS -> R.string.order_error_not_in_progress
+        OrderErrorCodes.ORDER_VERSION_CONFLICT -> R.string.order_error_version_conflict
+        OrderErrorCodes.ORDER_PRICE_CHANGED -> R.string.order_error_price_changed
+        OrderErrorCodes.INVENTORY_INSUFFICIENT_STOCK -> R.string.order_error_insufficient_stock
+        OrderErrorCodes.INVENTORY_CONFLICT -> R.string.order_error_inventory_conflict
+        OrderErrorCodes.INVENTORY_INACTIVE -> R.string.order_error_inventory_inactive
         "EXCEL_SHEET_NOT_FOUND",
         "EXCEL_HEADER_NOT_FOUND" -> R.string.error_excel_structure
         // Upload/analyze file problems: name the file issue, not "some data is invalid".

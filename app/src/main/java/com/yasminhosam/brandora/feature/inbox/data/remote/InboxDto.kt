@@ -27,6 +27,31 @@ internal data class MessageDto(
 )
 
 @Serializable
+internal data class OrderSuggestionItemDto(
+    val productId: String = "",
+    val variantId: String = "",
+    val productName: String = "",
+    val selectedOptions: Map<String, String> = emptyMap(),
+    val quantity: Int = 0,
+    val catalogUnitPrice: String? = null,
+    val trackInventory: Boolean = false,
+    val stockQuantity: Int? = null,
+    val available: Boolean = true,
+    val warnings: List<String> = emptyList(),
+)
+
+@Serializable
+internal data class OrderSuggestionDto(
+    val sourceMessageId: String = "",
+    val revision: Int = 0,
+    val discountRequest: String? = null,
+    val discountApproved: Boolean = false,
+    val currency: String? = null,
+    val estimatedTotal: String? = null,
+    val items: List<OrderSuggestionItemDto> = emptyList(),
+)
+
+@Serializable
 internal data class ConversationDto(
     val id: String,
     val businessId: String? = null,
@@ -37,6 +62,10 @@ internal data class ConversationDto(
     val handoffReason: String? = null,
     val lastMessageAt: String? = null,
     val lastCustomerMessageAt: String? = null,
+    val purchaseMessageId: String? = null,
+    val purchaseIntentAt: String? = null,
+    val purchaseRevision: Int? = null,
+    val orderSuggestion: OrderSuggestionDto? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,
     val customer: ConversationCustomerDto? = null,

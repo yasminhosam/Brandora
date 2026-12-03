@@ -38,17 +38,23 @@ class FakeInboxRepository : InboxRepository {
         { ApiResult.Success(message("sent", sender = SenderType.OWNER)) }
     var aiResult: (Boolean) -> ApiResult<Conversation> =
         { enabled -> ApiResult.Success(conversation("c1").copy(aiEnabled = enabled)) }
+    var customerResult: (String) -> ApiResult<Customer> =
+        { id -> ApiResult.Success(customer(id)) }
 
     val conversationCalls = mutableListOf<Pair<ConversationStatus?, Int>>()
+    val conversationReadIds = mutableListOf<String>()
     val messageOffsets = mutableListOf<Int>()
     val sentMessages = mutableListOf<String>()
     val aiCalls = mutableListOf<Boolean>()
+    val customerCalls = mutableListOf<String>()
 
     override suspend fun getCustomers(limit: Int, offset: Int): ApiResult<PagedList<Customer>> =
         ApiResult.Success(PagedList(emptyList(), 0, null))
 
-    override suspend fun getCustomer(customerId: String): ApiResult<Customer> =
-        ApiResult.Success(customer(customerId))
+    override suspend fun getCustomer(customerId: String): ApiResult<Customer> {
+        customerCalls += customerId
+        return customerResult(customerId)
+    }
 
     override suspend fun getConversations(
         status: ConversationStatus?, limit: Int, offset: Int
@@ -57,7 +63,10 @@ class FakeInboxRepository : InboxRepository {
         return conversationsResult(status, offset)
     }
 
-    override suspend fun getConversation(conversationId: String) = conversationResult
+    override suspend fun getConversation(conversationId: String): ApiResult<Conversation> {
+        conversationReadIds += conversationId
+        return conversationResult
+    }
 
     override suspend fun getMessages(conversationId: String, limit: Int, offset: Int): ApiResult<PagedList<ChatMessage>> {
         messageOffsets += offset

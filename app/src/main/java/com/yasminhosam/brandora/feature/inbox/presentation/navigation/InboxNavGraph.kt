@@ -55,6 +55,10 @@ fun NavGraphBuilder.inboxGraph(nav: NavHostController) {
                 viewModel.effects.collect { effect ->
                     when (effect) {
                         is ChatEffect.OpenWhatsApp -> openWhatsApp(context, effect.phone)
+                        is ChatEffect.OpenOrderForm ->
+                            nav.navigate(
+                                Routes.orderCreate(effect.messageId, effect.conversationId)
+                            )
                     }
                 }
             }

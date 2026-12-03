@@ -9,9 +9,12 @@ import com.yasminhosam.brandora.feature.inbox.FakeInboxRepository
 import com.yasminhosam.brandora.feature.inbox.domain.model.ChatRules
 import com.yasminhosam.brandora.feature.inbox.domain.model.PagedList
 import com.yasminhosam.brandora.feature.inbox.domain.usecase.GetConversationUseCase
+import com.yasminhosam.brandora.feature.inbox.domain.usecase.GetCustomerUseCase
 import com.yasminhosam.brandora.feature.inbox.domain.usecase.GetMessagesUseCase
 import com.yasminhosam.brandora.feature.inbox.domain.usecase.SendMessageUseCase
 import com.yasminhosam.brandora.feature.inbox.domain.usecase.SetAiEnabledUseCase
+import com.yasminhosam.brandora.feature.inbox.conversation
+import com.yasminhosam.brandora.feature.inbox.customer
 import com.yasminhosam.brandora.feature.inbox.message
 import com.yasminhosam.brandora.feature.inbox.presentation.chat.ChatEvent
 import com.yasminhosam.brandora.feature.inbox.presentation.chat.ChatViewModel
@@ -20,6 +23,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import java.time.Instant
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,6 +43,7 @@ class ChatViewModelTest {
 
     private fun vm() = ChatViewModel(
         GetConversationUseCase(repo),
+        GetCustomerUseCase(repo),
         GetMessagesUseCase(repo),
         SendMessageUseCase(repo),
         SetAiEnabledUseCase(repo),
@@ -85,6 +90,23 @@ class ChatViewModelTest {
         assertTrue(vm.uiState.value.showCustomerSheet)
         vm.onEvent(ChatEvent.SheetDismissed)
         assertFalse(vm.uiState.value.showCustomerSheet)
+    }
+
+    @Test
+    fun openingTheSheet_loadsCustomerSinceOnlyOnce() {
+        val since = Instant.parse("2026-05-12T09:00:00Z")
+        repo.customerResult = { id -> ApiResult.Success(customer(id).copy(createdAt = since)) }
+        val vm = vm()
+        assertNull(vm.uiState.value.customerSince)
+
+        vm.onEvent(ChatEvent.HeaderClicked)
+        assertEquals(since, vm.uiState.value.customerSince)
+        assertEquals(listOf("c1"), repo.customerCalls)
+
+        // Reopening the sheet must not refetch the record.
+        vm.onEvent(ChatEvent.SheetDismissed)
+        vm.onEvent(ChatEvent.HeaderClicked)
+        assertEquals(listOf("c1"), repo.customerCalls)
     }
 
     @Test
@@ -144,6 +166,31 @@ class ChatViewModelTest {
 
         assertEquals(listOf("older text"), repo.sentMessages)
         assertEquals("a draft", vm.uiState.value.draft)
+    }
+
+    @Test
+    fun makeOrder_refetchesTheConversationBeforeOpening() {
+        repo.conversationResult = ApiResult.Success(
+            conversation("c1").copy(purchaseMessageId = "m1")
+        )
+        val vm = vm()
+        assertEquals(listOf("c1"), repo.conversationReadIds)
+
+        vm.onEvent(ChatEvent.MakeOrderClicked)
+
+        assertEquals(listOf("c1", "c1"), repo.conversationReadIds)
+        assertFalse(vm.uiState.value.isOpeningOrder)
+        assertNull(vm.uiState.value.makeOrderErrorRes)
+    }
+
+    @Test
+    fun makeOrder_refreshFailureStaysOnTheChatAndExplainsWhy() {
+        repo.conversationResult = ApiResult.Error(ApiErrorType.NETWORK)
+        val vm = vm()
+        vm.onEvent(ChatEvent.MakeOrderClicked)
+
+        assertEquals(R.string.error_network, vm.uiState.value.makeOrderErrorRes)
+        assertFalse(vm.uiState.value.isOpeningOrder)
     }
 
     @Test

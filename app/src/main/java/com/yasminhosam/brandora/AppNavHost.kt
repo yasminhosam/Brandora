@@ -38,7 +38,7 @@ import com.yasminhosam.brandora.feature.dashboard.presentation.DashboardPlacehol
 import com.yasminhosam.brandora.feature.home.presentation.HomeScreen
 import com.yasminhosam.brandora.feature.home.presentation.HomeViewModel
 import com.yasminhosam.brandora.feature.inbox.presentation.navigation.inboxGraph
-import com.yasminhosam.brandora.feature.orders.presentation.OrdersPlaceholderScreen
+import com.yasminhosam.brandora.feature.orders.presentation.navigation.ordersGraph
 import com.yasminhosam.brandora.feature.products.presentation.navigation.productsGraph
 import com.yasminhosam.brandora.feature.workinghours.presentation.navigation.workingHoursScreen
 import kotlinx.coroutines.launch
@@ -197,7 +197,9 @@ fun AppNavHost(
         }
 
         composable(Routes.DASHBOARD) { DashboardPlaceholderScreen(Modifier.fillMaxSize()) }
-        composable(Routes.ORDERS) { OrdersPlaceholderScreen(Modifier.fillMaxSize()) }
+
+        // Orders tab: nested graph, opened by the bottom bar like the other tabs.
+        ordersGraph(nav)
 
         // Products tab: nested graph, opened by the bottom bar like the other tabs.
         productsGraph(onImport = { nav.navigate(Routes.importGraph()) })
