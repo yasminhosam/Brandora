@@ -14,7 +14,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yasminhosam.brandora.R
 import com.yasminhosam.brandora.core.ui.theme.BrandoraTheme
-import com.yasminhosam.brandora.core.ui.theme.extended
 import com.yasminhosam.brandora.feature.products.domain.model.*
 import java.time.Instant
 import java.time.ZoneId
@@ -72,7 +71,7 @@ internal fun VariantInventory(
         Text(
             stringResource(R.string.pm_sku_value, it),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.extended.textMuted,
+            color = BrandoraTheme.semantic.textMuted,
         )
     }
 
@@ -107,7 +106,7 @@ internal fun VariantInventory(
             stringResource(R.string.pm_no_movements),
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
-            color = MaterialTheme.extended.textMuted,
+            color = BrandoraTheme.semantic.textMuted,
         )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         state.movements.forEach { m ->
@@ -119,7 +118,7 @@ internal fun VariantInventory(
                 Text(
                     MovementTime(m.createdAt),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.extended.textMuted,
+                    color = BrandoraTheme.semantic.textMuted,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
@@ -129,9 +128,9 @@ internal fun VariantInventory(
                     style = MaterialTheme.typography.titleMedium,
                     color =
                         when {
-                            m.quantityDelta < 0 -> MaterialTheme.extended.danger.content
-                            m.quantityDelta > 0 -> MaterialTheme.extended.success.content
-                            else -> MaterialTheme.extended.textMuted
+                            m.quantityDelta < 0 -> BrandoraTheme.semantic.danger.content
+                            m.quantityDelta > 0 -> BrandoraTheme.semantic.success.content
+                            else -> BrandoraTheme.semantic.textMuted
                         },
                 )
             }

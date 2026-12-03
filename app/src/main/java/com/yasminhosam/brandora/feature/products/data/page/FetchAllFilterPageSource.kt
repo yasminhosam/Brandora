@@ -10,11 +10,9 @@ import com.yasminhosam.brandora.feature.products.domain.model.Product
 import javax.inject.Inject
 
 /**
- * Primary [ProductPageSource]: the backend has no category query param, so each requested page
- * gathers whole backend pages, keeps only the matching products, and stops once [targetCount]
- * filtered items are collected or the backend reports no more pages. Never filters only the
- * already-loaded page. Pagination mirrors the last consumed backend page so "Load more" resumes
- * exactly where the backend left off.
+ * Robust [ProductPageSource]: sends `?categoryId=` to the backend first. If the backend handles it,
+ * the server-filtered page is returned with local filtering safeguard. If the backend rejects
+ * the `categoryId` query param, falls back seamlessly to gathering pages and filtering locally.
  */
 class FetchAllFilterPageSource
 @Inject
@@ -25,11 +23,23 @@ constructor(private val repository: ProductsRepository) : ProductPageSource {
         offset: Int,
         targetCount: Int,
     ): ApiResult<Page<Product>> {
+        val catId = (filter as? CategoryFilter.Category)?.id
         val matches: (Product) -> Boolean =
             when (filter) {
                 CategoryFilter.All -> ({ _: Product -> true })
                 is CategoryFilter.Category -> ({ product -> product.categoryId == filter.id })
             }
+
+        when (val primary = repository.list(business, offset, categoryId = catId)) {
+            is ApiResult.Success -> {
+                val filtered = primary.data.items.filter(matches)
+                return ApiResult.Success(primary.data.copy(items = filtered))
+            }
+            is ApiResult.Error -> {
+                if (catId == null) return primary
+            }
+        }
+
         var nextOffset: Int? = offset
         val collected = mutableListOf<Product>()
         var last: Page<Product>? = null
@@ -55,7 +65,6 @@ constructor(private val repository: ProductsRepository) : ProductPageSource {
                 }
             }
         }
-        // The loop always runs once (offset is a non-null Int), so last is set.
         val page = last ?: return ApiResult.Success(Page(emptyList(), PageInfo()))
         return ApiResult.Success(Page(collected.distinctBy { it.id }, page.pagination))
     }

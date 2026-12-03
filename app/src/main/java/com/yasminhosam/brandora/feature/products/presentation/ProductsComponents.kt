@@ -34,7 +34,6 @@ import com.yasminhosam.brandora.core.network.ApiErrorType
 import com.yasminhosam.brandora.core.network.ApiResult
 import com.yasminhosam.brandora.core.ui.theme.BrandoraTheme
 import com.yasminhosam.brandora.core.ui.theme.StatusStyle
-import com.yasminhosam.brandora.core.ui.theme.extended
 import com.yasminhosam.brandora.feature.products.domain.model.Product
 import com.yasminhosam.brandora.feature.products.domain.model.Variant
 
@@ -66,8 +65,8 @@ internal fun ProductError(state: ProductsState, onRetry: () -> Unit) {
     ) {
         ErrorBanner(
             message = stringResource(R.string.pm_cleanup_pending),
-            container = MaterialTheme.extended.warning.container,
-            content = MaterialTheme.extended.warning.content,
+            container = BrandoraTheme.semantic.warning.container,
+            content = BrandoraTheme.semantic.warning.content,
             retryEnabled = false,
             onRetry = null,
         )
@@ -128,26 +127,26 @@ internal fun StatusBadge(text: String, style: StatusStyle, modifier: Modifier = 
 /** Product sale state as a badge; renders nothing while the product is sellable. */
 @Composable
 internal fun ProductStatusBadge(product: Product, modifier: Modifier = Modifier) {
-    val ext = MaterialTheme.extended
+    val ext = BrandoraTheme.semantic
     when {
-        !product.isActive -> StatusBadge(stringResource(R.string.pm_inactive), ext.danger, modifier)
+        !product.isActive -> StatusBadge(stringResource(R.string.pm_inactive), ext.neutral, modifier)
         !product.isSellable ->
             StatusBadge(stringResource(R.string.pm_not_sellable), ext.warning, modifier)
     }
 }
 
-/** Inactive variants read as a red pill on every screen that lists them. */
+/** Inactive variants are a lifecycle state, so they read as a neutral pill, not an error. */
 @Composable
 internal fun VariantStatusBadge(variant: Variant, modifier: Modifier = Modifier) {
     if (!variant.isActive)
-        StatusBadge(stringResource(R.string.pm_inactive), MaterialTheme.extended.danger, modifier)
+        StatusBadge(stringResource(R.string.pm_inactive), BrandoraTheme.semantic.neutral, modifier)
 }
 
 /** Out-of-stock quantities read red; anything else keeps the default text color. */
 @Composable
 internal fun stockColor(variant: Variant): Color =
     if (variant.trackInventory && (variant.stockQuantity ?: 0) == 0)
-        MaterialTheme.extended.danger.content
+        BrandoraTheme.semantic.danger.content
     else Color.Unspecified
 
 /** Titled section with the feature's rhythm: 16dp card gap + 8dp = 24dp. */
@@ -185,7 +184,7 @@ internal fun EmptyState(
             Text(
                 stringResource(text),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.extended.textMuted,
+                color = BrandoraTheme.semantic.textMuted,
                 textAlign = TextAlign.Center,
             )
         }

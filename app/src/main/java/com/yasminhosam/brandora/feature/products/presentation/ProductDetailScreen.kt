@@ -26,7 +26,6 @@ import coil3.compose.AsyncImage
 import com.yasminhosam.brandora.R
 import com.yasminhosam.brandora.core.ui.theme.BrandoraTheme
 import com.yasminhosam.brandora.core.ui.theme.StatusStyle
-import com.yasminhosam.brandora.core.ui.theme.extended
 import com.yasminhosam.brandora.feature.products.domain.model.*
 
 /**
@@ -69,7 +68,7 @@ internal fun ProductDetail(
                         else MaterialTheme.typography.bodyMedium,
                     color =
                         if (product.basePrice != null) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.extended.textMuted,
+                        else BrandoraTheme.semantic.textMuted,
                 )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -111,7 +110,7 @@ internal fun ProductDetail(
                     Text(
                         stringResource(R.string.pm_external_value, it),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.extended.textMuted,
+                        color = BrandoraTheme.semantic.textMuted,
                     )
                 }
             }
@@ -122,16 +121,16 @@ internal fun ProductDetail(
     Text(
         stringResource(R.string.pm_images_hint),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.extended.textMuted,
+        color = BrandoraTheme.semantic.textMuted,
     )
     if (product.images.isEmpty())
         Text(
             stringResource(R.string.pm_no_images),
-            color = MaterialTheme.extended.textMuted,
+            color = BrandoraTheme.semantic.textMuted,
         )
     if (selected != null) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            itemsIndexed(product.images) { index, image ->
+            itemsIndexed(product.images.distinctBy { it.id }, key = { _, image -> image.id }) { index, image ->
                 Box {
                     AsyncImage(
                         image.secureUrl,
@@ -216,7 +215,7 @@ internal fun ProductDetail(
         Text(
             name + ": " + values.joinToString(" / "),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.extended.textMuted,
+            color = BrandoraTheme.semantic.textMuted,
         )
     }
     if (product.options.isNotEmpty() || product.variants.isEmpty())
@@ -253,7 +252,7 @@ internal fun ProductDetail(
                         Text(
                             stringResource(R.string.pm_sku_value, it),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.extended.textMuted,
+                            color = BrandoraTheme.semantic.textMuted,
                         )
                     }
                     Text(
@@ -264,7 +263,7 @@ internal fun ProductDetail(
                         style = MaterialTheme.typography.titleMedium,
                         color =
                             if (v.effectivePrice != null) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.extended.textMuted,
+                            else BrandoraTheme.semantic.textMuted,
                     )
                     Text(
                         if (v.trackInventory)
