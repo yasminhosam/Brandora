@@ -8,12 +8,17 @@ import com.yasminhosam.brandora.feature.inbox.data.remote.CustomerDto
 import com.yasminhosam.brandora.feature.inbox.data.remote.CustomersResponseDto
 import com.yasminhosam.brandora.feature.inbox.data.remote.MessageDto
 import com.yasminhosam.brandora.feature.inbox.data.remote.MessagesResponseDto
+import com.yasminhosam.brandora.feature.inbox.data.remote.OrderSuggestionDto
+import com.yasminhosam.brandora.feature.inbox.data.remote.OrderSuggestionItemDto
 import com.yasminhosam.brandora.feature.inbox.domain.model.ChatMessage
 import com.yasminhosam.brandora.feature.inbox.domain.model.Conversation
 import com.yasminhosam.brandora.feature.inbox.domain.model.ConversationStatus
 import com.yasminhosam.brandora.feature.inbox.domain.model.Customer
 import com.yasminhosam.brandora.feature.inbox.domain.model.DeliveryStatus
 import com.yasminhosam.brandora.feature.inbox.domain.model.MessageType
+import com.yasminhosam.brandora.feature.inbox.domain.model.OrderSuggestion
+import com.yasminhosam.brandora.feature.inbox.domain.model.OrderSuggestionItem
+import com.yasminhosam.brandora.feature.inbox.domain.model.OrderSuggestionWarning
 import com.yasminhosam.brandora.feature.inbox.domain.model.PagedList
 import com.yasminhosam.brandora.feature.inbox.domain.model.SenderType
 import java.time.Instant
@@ -29,7 +34,8 @@ internal fun String?.toInstantOrNull(): Instant? =
 
 internal fun ConversationCustomerDto.toDomain() = Customer(id = id, phone = phone, name = name)
 
-internal fun CustomerDto.toDomain() = Customer(id = id, phone = phone, name = name)
+internal fun CustomerDto.toDomain() =
+    Customer(id = id, phone = phone, name = name, createdAt = createdAt.toInstantOrNull())
 
 internal fun MessageDto.toDomain() = ChatMessage(
     id = id,
@@ -40,6 +46,29 @@ internal fun MessageDto.toDomain() = ChatMessage(
     createdAt = createdAt.toInstantOrNull()
 )
 
+internal fun OrderSuggestionItemDto.toDomain() = OrderSuggestionItem(
+    productId = productId,
+    variantId = variantId,
+    productName = productName,
+    selectedOptions = selectedOptions,
+    quantity = quantity,
+    catalogUnitPrice = catalogUnitPrice?.takeIf { it.isNotBlank() },
+    trackInventory = trackInventory,
+    stockQuantity = stockQuantity,
+    available = available,
+    warnings = warnings.map { OrderSuggestionWarning.from(it) }.distinct()
+)
+
+internal fun OrderSuggestionDto.toDomain() = OrderSuggestion(
+    sourceMessageId = sourceMessageId,
+    revision = revision,
+    discountRequest = discountRequest?.takeIf { it.isNotBlank() },
+    discountApproved = discountApproved,
+    currency = currency?.takeIf { it.isNotBlank() },
+    estimatedTotal = estimatedTotal?.takeIf { it.isNotBlank() },
+    items = items.map { it.toDomain() }
+)
+
 internal fun ConversationDto.toDomain() = Conversation(
     id = id,
     customer = (customer ?: ConversationCustomerDto(id = customerId.orEmpty())).toDomain(),
@@ -47,7 +76,11 @@ internal fun ConversationDto.toDomain() = Conversation(
     aiEnabled = aiEnabled ?: true,
     handoffReason = handoffReason?.takeIf { it.isNotBlank() },
     lastMessageAt = lastMessageAt.toInstantOrNull(),
-    lastMessage = lastMessage?.toDomain()
+    lastMessage = lastMessage?.toDomain(),
+    purchaseMessageId = purchaseMessageId?.takeIf { it.isNotBlank() },
+    purchaseIntentAt = purchaseIntentAt.toInstantOrNull(),
+    purchaseRevision = purchaseRevision,
+    orderSuggestion = orderSuggestion?.toDomain()
 )
 
 private fun PaginationDto.resolvedNextOffset(): Int? =

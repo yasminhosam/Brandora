@@ -47,6 +47,25 @@ object ApiEndpoints {
 
     // Working hours: GET returns [] until the first PUT; PUT replaces all seven days at once
     const val WORKING_HOURS = "businesses/{businessId}/working-hours" // GET, PUT
+
+    // Profile & Settings & FAQs
+    const val BUSINESS_PROFILE = "businesses/{businessId}" // GET, PATCH
+    const val BUSINESS_LOGO = "businesses/{businessId}/logo" // PUT, DELETE
+    const val BUSINESS_SETTINGS = "businesses/{businessId}/settings" // GET, PATCH
+    const val BUSINESS_FAQS = "businesses/{businessId}/faqs" // GET, POST
+    const val BUSINESS_FAQ = "businesses/{businessId}/faqs/{faqId}" // PATCH, DELETE
+
+    // Dashboard analytics
+    const val DASHBOARD = "businesses/{businessId}/dashboard" // GET
+
+    // Orders: the list route also creates (POST); detail/approve/reject/edit/complete/cancel are
+    // owner-only.
+    const val ORDER_LIST = "businesses/{businessId}/orders" // GET, POST
+    const val ORDER = "businesses/{businessId}/orders/{orderId}" // GET, PATCH
+    const val ORDER_APPROVE = "businesses/{businessId}/orders/{orderId}/approve" // POST
+    const val ORDER_REJECT = "businesses/{businessId}/orders/{orderId}/reject" // POST
+    const val ORDER_COMPLETE = "businesses/{businessId}/orders/{orderId}/complete" // POST
+    const val ORDER_CANCEL = "businesses/{businessId}/orders/{orderId}/cancel" // POST
 }
 
 // Names used inside @Path / @Query / @Part annotations
@@ -57,12 +76,16 @@ object ApiParams {
     const val QUERY_BUSINESS_ID = "businessId"
     const val QUERY_LIMIT = "limit"
     const val QUERY_OFFSET = "offset"
+    const val QUERY_RANGE = "range"
 
     const val PART_FILE = "file" // required .xlsx
     const val PART_SHEET_NAME = "sheetName" // optional, falls back to the first sheet
 
     const val CONVERSATION_ID="conversationId"
     const val CUSTOMER_ID="customerId"
+    const val PATH_ORDER_ID="orderId"
+    const val PATH_MESSAGE_ID="messageId"
+    const val PATH_FAQ_ID="faqId"
     const val QUERY_STATUS = "status"
 }
 
@@ -108,6 +131,26 @@ object ImportRowActions {
 object ConversationStatusValues{
     const val OPEN ="OPEN"
     const val CLOSED="CLOSED"
+}
+
+/** Values of `order.status`. Anything else maps to UNKNOWN on the client. */
+object OrderStatusValues {
+    const val PENDING_APPROVAL = "PENDING_APPROVAL"
+    const val IN_PROGRESS = "IN_PROGRESS"
+    const val COMPLETED = "COMPLETED"
+    const val CANCELLED = "CANCELLED"
+}
+
+/** Values of `order.reviewReason`; only LOW_STOCK exists today. */
+object OrderReviewReasonValues {
+    const val LOW_STOCK = "LOW_STOCK"
+}
+
+/** Values of the decision response's `customerNotification`. */
+object CustomerNotificationValues {
+    const val SENT = "SENT"
+    const val PENDING = "PENDING"
+    const val FAILED = "FAILED"
 }
 
 /** Values of `conversation.handoffReason` (why the AI stopped answering). */
@@ -192,6 +235,30 @@ object ImportErrorCodes {
     const val INTERNAL_SERVER_ERROR = "INTERNAL_SERVER_ERROR"
 }
 
+// Stable order error codes from the orders API. The client reads `code`, never `message`.
+object OrderErrorCodes {
+    const val VALIDATION_ERROR = "VALIDATION_ERROR"
+    const val BUSINESS_NOT_FOUND = "BUSINESS_NOT_FOUND"
+    const val MESSAGE_NOT_FOUND = "MESSAGE_NOT_FOUND"
+    const val PRODUCT_NOT_FOUND = "PRODUCT_NOT_FOUND"
+    const val VARIANT_NOT_FOUND = "VARIANT_NOT_FOUND"
+    const val ORDER_NOT_FOUND = "ORDER_NOT_FOUND"
+    const val ORDER_ITEM_UNAVAILABLE = "ORDER_ITEM_UNAVAILABLE"
+    const val ORDER_NOT_PENDING = "ORDER_NOT_PENDING"
+    const val ORDER_NOT_IN_PROGRESS = "ORDER_NOT_IN_PROGRESS"
+    const val ORDER_VERSION_CONFLICT = "ORDER_VERSION_CONFLICT"
+    const val ORDER_PRICE_CHANGED = "ORDER_PRICE_CHANGED"
+    const val INVENTORY_INSUFFICIENT_STOCK = "INVENTORY_INSUFFICIENT_STOCK"
+    const val INVENTORY_CONFLICT = "INVENTORY_CONFLICT"
+    const val INVENTORY_INACTIVE = "INVENTORY_INACTIVE"
+}
+
+/** Stable warning values on a conversation's orderSuggestion item. */
+object OrderSuggestionWarningValues {
+    const val LOW_STOCK = "LOW_STOCK"
+    const val ITEM_UNAVAILABLE = "ITEM_UNAVAILABLE"
+}
+
 // Per-field row-validation codes (validation-results / preview invalid rows).
 object ValidationErrorCodes {
     const val REQUIRED = "REQUIRED"
@@ -204,4 +271,15 @@ object ValidationErrorCodes {
 // Job-level codes on execute failedRows (a valid row that failed during execution).
 object ExecuteErrorCodes {
     const val EXECUTION_CONFLICT = "EXECUTION_CONFLICT"
+}
+
+// Stable business, logo, settings and FAQ error codes.
+object BusinessErrorCodes {
+    const val BUSINESS_LOGO_INVALID = "BUSINESS_LOGO_INVALID"
+    const val BUSINESS_LOGO_TOO_LARGE = "BUSINESS_LOGO_TOO_LARGE"
+    const val BUSINESS_LOGO_UNAVAILABLE = "BUSINESS_LOGO_UNAVAILABLE"
+    const val BUSINESS_FAQ_NOT_FOUND = "BUSINESS_FAQ_NOT_FOUND"
+    const val BUSINESS_NOT_FOUND = "BUSINESS_NOT_FOUND"
+    const val VALIDATION_ERROR = "VALIDATION_ERROR"
+    const val UNAUTHORIZED = "UNAUTHORIZED"
 }

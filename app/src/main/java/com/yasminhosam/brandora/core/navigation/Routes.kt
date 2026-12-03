@@ -21,7 +21,12 @@ object Routes {
     // Bottom-bar tabs
     const val HOME = "home"
     const val DASHBOARD = "dashboard"
+    // Orders is the nested graph route and the tab route; the bar stays visible on detail.
     const val ORDERS = "orders"
+    const val ORDERS_LIST = "orders/list"
+    const val ORDER_DETAIL = "orders/{orderId}"
+    const val ORDER_CREATE = "orders/new/{messageId}?conversationId={conversationId}"
+    const val ORDER_EDIT = "orders/edit/{orderId}"
     // Products doubles as the nested graph route, so the tab keeps a single route.
     const val PRODUCTS = "products"
 
@@ -44,12 +49,30 @@ object Routes {
 
     fun workingHours(onboarding: Boolean = false) = "working_hours?onboarding=$onboarding"
 
+    // Business Profile & Settings
+    const val PROFILE = "profile"
+    const val SETTINGS = "settings"
+
     // Inbox: one nested graph opened from a Home card (list -> chat)
     const val INBOX_GRAPH = "inbox"
     const val INBOX = "inbox/list"
     const val CHAT = "inbox/chat/{conversationId}"
 
     fun chat(conversationId: String) = "inbox/chat/$conversationId"
+
+    // Customers: one nested graph opened from Home or Dashboard (list -> detail)
+    const val CUSTOMERS_GRAPH = "customers"
+    const val CUSTOMERS = "customers/list"
+    const val CUSTOMER_DETAIL = "customers/detail/{customerId}"
+
+    fun customer(customerId: String) = "customers/detail/$customerId"
+
+    fun order(orderId: String) = "orders/$orderId"
+
+    fun orderCreate(messageId: String, conversationId: String = "") =
+        "orders/new/$messageId?conversationId=${URLEncoder.encode(conversationId, Charsets.UTF_8.name())}"
+
+    fun orderEdit(orderId: String) = "orders/edit/$orderId"
 
     fun importGraph(onboarding: Boolean = false) = "import?onboarding=$onboarding"
 

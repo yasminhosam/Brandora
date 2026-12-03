@@ -2,11 +2,13 @@ package com.yasminhosam.brandora.feature.inbox.data
 
 import com.yasminhosam.brandora.feature.inbox.data.mapper.toDomain
 import com.yasminhosam.brandora.feature.inbox.data.mapper.toInstantOrNull
+import com.yasminhosam.brandora.feature.inbox.data.remote.ConversationDto
 import com.yasminhosam.brandora.feature.inbox.data.remote.ConversationsResponseDto
 import com.yasminhosam.brandora.feature.inbox.data.remote.MessagesResponseDto
 import com.yasminhosam.brandora.feature.inbox.domain.model.ConversationStatus
 import com.yasminhosam.brandora.feature.inbox.domain.model.DeliveryStatus
 import com.yasminhosam.brandora.feature.inbox.domain.model.MessageType
+import com.yasminhosam.brandora.feature.inbox.domain.model.OrderSuggestionWarning
 import com.yasminhosam.brandora.feature.inbox.domain.model.SenderType
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -64,6 +66,62 @@ class InboxMapperTest {
             """{"pagination":{"totalCount":1,"hasMore":false,"nextOffset":20},"items":[]}"""
         ).toDomain()
         assertNull(page.nextOffset)
+    }
+
+    @Test
+    fun orderSuggestion_parsesNullableFieldsAndWarnings() {
+        val conversation = json.decodeFromString<ConversationDto>(
+            """
+            {
+              "id":"c1",
+              "purchaseMessageId":"m1",
+              "purchaseRevision":4,
+              "orderSuggestion":{
+                "sourceMessageId":"m1",
+                "revision":4,
+                "discountApproved":false,
+                "discountRequest":"Can you do 10% off?",
+                "currency":"EGP",
+                "estimatedTotal":"450.00",
+                "items":[{
+                  "productId":"p1",
+                  "variantId":"v1",
+                  "productName":"Bag",
+                  "selectedOptions":{"Color":"Black"},
+                  "quantity":2,
+                  "catalogUnitPrice":"250.00",
+                  "trackInventory":true,
+                  "stockQuantity":1,
+                  "available":true,
+                  "warnings":["LOW_STOCK","FUTURE_WARNING"]
+                },{
+                  "productId":"p2",
+                  "variantId":"v2",
+                  "quantity":1,
+                  "available":false,
+                  "warnings":["ITEM_UNAVAILABLE"]
+                }]
+              }
+            }
+            """.trimIndent()
+        ).toDomain()
+
+        assertEquals(4, conversation.purchaseRevision)
+        val suggestion = conversation.orderSuggestion!!
+        assertEquals("m1", suggestion.sourceMessageId)
+        assertEquals("Can you do 10% off?", suggestion.discountRequest)
+        assertEquals("EGP", suggestion.currency)
+        assertEquals("450.00", suggestion.estimatedTotal)
+        assertEquals(2, suggestion.items.size)
+        val first = suggestion.items.first()
+        assertEquals("250.00", first.catalogUnitPrice)
+        assertEquals(1, first.stockQuantity)
+        assertTrue(first.available)
+        assertEquals(
+            listOf(OrderSuggestionWarning.LOW_STOCK, OrderSuggestionWarning.UNKNOWN),
+            first.warnings
+        )
+        assertFalse(suggestion.items[1].available)
     }
 
     @Test
