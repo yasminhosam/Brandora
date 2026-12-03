@@ -40,6 +40,7 @@ import com.yasminhosam.brandora.feature.home.presentation.HomeViewModel
 import com.yasminhosam.brandora.feature.inbox.presentation.navigation.inboxGraph
 import com.yasminhosam.brandora.feature.orders.presentation.navigation.ordersGraph
 import com.yasminhosam.brandora.feature.products.presentation.navigation.productsGraph
+import com.yasminhosam.brandora.feature.settings.presentation.navigation.settingsScreen
 import com.yasminhosam.brandora.feature.workinghours.presentation.navigation.workingHoursScreen
 import kotlinx.coroutines.launch
 
@@ -204,6 +205,9 @@ fun AppNavHost(
         // Products tab: nested graph, opened by the bottom bar like the other tabs.
         productsGraph(onImport = { nav.navigate(Routes.importGraph()) })
         inboxGraph(nav)
+
+        // Settings is a secondary surface reached from Home.
+        settingsScreen(nav)
         workingHoursScreen(
             nav = nav,
             onSaved = { appScope.launch { snackbarHostState.showSnackbar(workingHoursSavedMessage) } }
