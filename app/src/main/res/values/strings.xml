@@ -590,4 +590,20 @@
     <string name="profile_saving">Saving…</string>
     <string name="profile_saved">Profile updated successfully</string>
     <string name="profile_open_settings">Settings &amp; FAQs</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_needs_attention">Needs attention</string>
+    <string name="home_pending_summary">Orders waiting for approval: %1$d</string>
+    <string name="home_open_chats_summary">Open chats: %1$d</string>
+    <string name="home_all_clear">You\'re all caught up</string>
+    <string name="home_all_clear_body">New orders and customer messages will appear here.</string>
+    <string name="home_quick_actions">Quick actions</string>
+    <string name="home_action_customers">Customers</string>
+    <string name="home_action_chats">Chats</string>
+    <string name="home_latest_chat">Latest chat</string>
+    <string name="home_view_orders">View orders</string>
+    <string name="home_view_chats">View chats</string>
+    <string name="home_card_customers">Customers</string>
+    <string name="home_action_profile">Profile</string>
 </resources>

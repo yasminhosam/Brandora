@@ -589,4 +589,20 @@
     <string name="profile_saving">جارٍ الحفظ…</string>
     <string name="profile_saved">تم تحديث الملف بنجاح</string>
     <string name="profile_open_settings">الإعدادات والأسئلة الشائعة</string>
+    <string name="home_greeting_morning">صباح الخير</string>
+    <string name="home_greeting_afternoon">نهارك سعيد</string>
+    <string name="home_greeting_evening">مساء الخير</string>
+    <string name="home_needs_attention">يحتاج انتباهك</string>
+    <string name="home_pending_summary">طلبات بانتظار الموافقة: %1$d</string>
+    <string name="home_open_chats_summary">محادثات مفتوحة: %1$d</string>
+    <string name="home_all_clear">كل شيء تحت السيطرة</string>
+    <string name="home_all_clear_body">الطلبات ورسائل العملاء الجديدة ستظهر هنا.</string>
+    <string name="home_quick_actions">إجراءات سريعة</string>
+    <string name="home_action_customers">العملاء</string>
+    <string name="home_action_chats">المحادثات</string>
+    <string name="home_latest_chat">أحدث محادثة</string>
+    <string name="home_view_orders">عرض الطلبات</string>
+    <string name="home_view_chats">عرض المحادثات</string>
+    <string name="home_card_customers">العملاء</string>
+    <string name="home_action_profile">الملف الشخصي</string>
 </resources>
