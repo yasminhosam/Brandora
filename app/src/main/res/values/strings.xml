@@ -200,7 +200,7 @@
 
     <!-- Placeholder screens -->
     <string name="dashboard_title">Dashboard</string>
-    <string name="dashboard_subtitle">Dashboard coming soon.</string>
+    <string name="dashboard_subtitle">How your business is performing</string>
     <string name="otp_title">Reset password with a code</string>
     <string name="otp_instructions">Enter the email and the latest eight-digit code. Codes expire after 15 minutes.</string>
     <string name="otp_label">Eight-digit code</string>
@@ -606,4 +606,43 @@
     <string name="home_view_chats">View chats</string>
     <string name="home_card_customers">Customers</string>
     <string name="home_action_profile">Profile</string>
+    <string name="dashboard_totals">Current totals</string>
+    <string name="dashboard_orders">Orders</string>
+    <string name="dashboard_catalog">Catalog</string>
+    <string name="dashboard_attention">Attention</string>
+    <string name="dashboard_all_orders">All orders</string>
+    <string name="dashboard_pending">Pending</string>
+    <string name="dashboard_in_progress">In progress</string>
+    <string name="dashboard_completed">Completed</string>
+    <string name="dashboard_cancelled">Cancelled</string>
+    <string name="dashboard_products">Products</string>
+    <string name="dashboard_customers">Customers</string>
+    <string name="dashboard_open_chats">Open chats</string>
+    <string name="dashboard_analytics_note">Revenue and trends will appear here when analytics is connected.</string>
+    <string name="dashboard_view_orders">View orders</string>
+    <string name="dashboard_range_today">Today</string>
+    <string name="dashboard_range_7d">7 days</string>
+    <string name="dashboard_range_30d">30 days</string>
+    <string name="dashboard_range_12m">12 months</string>
+    <string name="dashboard_revenue">Revenue</string>
+    <string name="dashboard_total_sales">Total sales</string>
+    <string name="dashboard_units_sold">%d units sold</string>
+    <string name="dashboard_units_sold_label">Units sold</string>
+    <string name="dashboard_avg_order_value">Avg. order value</string>
+    <string name="dashboard_top_product">Top product</string>
+    <string name="dashboard_top_products">Top products</string>
+    <string name="dashboard_trend">Sales trend</string>
+    <string name="dashboard_no_top_product">No sales in this period</string>
+    <string name="dashboard_share_pct">%.1f%% share</string>
+    <string name="dashboard_summary">Summary</string>
+    <string name="dashboard_view_products">View products</string>
+    <string name="dashboard_refresh">Refresh</string>
+    <string name="dashboard_change_vs_previous">%1$s vs previous</string>
+    <string name="dashboard_change_flat">No change</string>
+    <string name="dashboard_empty_title">No sales in this period</string>
+    <string name="dashboard_empty_body">Try a longer period or check back after your next order.</string>
+    <string name="dashboard_no_top_products">No product sales in this period.</string>
+    <string name="dashboard_no_trend_data">Not enough data for a trend yet.</string>
+    <string name="dashboard_trend_current">This period</string>
+    <string name="dashboard_trend_previous">Previous period</string>
 </resources>
