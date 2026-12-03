@@ -1,6 +1,5 @@
 package com.yasminhosam.brandora.app
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +33,8 @@ import com.yasminhosam.brandora.feature.business.presentation.BusinessEffect
 import com.yasminhosam.brandora.feature.business.presentation.BusinessScreen
 import com.yasminhosam.brandora.feature.business.presentation.BusinessViewModel
 import com.yasminhosam.brandora.feature.catalogimport.presentation.navigation.importGraph
-import com.yasminhosam.brandora.feature.dashboard.presentation.DashboardPlaceholderScreen
+import com.yasminhosam.brandora.feature.dashboard.presentation.DashboardScreen
+import com.yasminhosam.brandora.feature.dashboard.presentation.DashboardViewModel
 import com.yasminhosam.brandora.feature.home.presentation.HomeScreen
 import com.yasminhosam.brandora.feature.home.presentation.HomeViewModel
 import com.yasminhosam.brandora.feature.inbox.presentation.navigation.inboxGraph
@@ -207,7 +207,29 @@ fun AppNavHost(
             )
         }
 
-        composable(Routes.DASHBOARD) { DashboardPlaceholderScreen(Modifier.fillMaxSize()) }
+        composable(Routes.DASHBOARD) {
+            val viewModel: DashboardViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            DashboardScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
+                onOrdersClick = {
+                    nav.navigate(Routes.ORDERS) {
+                        popUpTo(Routes.HOME) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                onProductsClick = {
+                    nav.navigate(Routes.PRODUCTS) {
+                        popUpTo(Routes.HOME) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            )
+        }
 
         // Orders tab: nested graph, opened by the bottom bar like the other tabs.
         ordersGraph(nav)

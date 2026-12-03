@@ -199,7 +199,7 @@
 
     <!-- Placeholder screens -->
     <string name="dashboard_title">لوحة القيادة</string>
-    <string name="dashboard_subtitle">لوحة القيادة قادمة قريبًا.</string>
+    <string name="dashboard_subtitle">كيف يسير عملك خلال الفترة المحددة</string>
     <string name="otp_title">استعادة كلمة المرور بكود</string>
     <string name="otp_instructions">أدخل البريد الإلكتروني وآخر كود من 8 أرقام. تنتهي صلاحية الكود بعد 15 دقيقة.</string>
     <string name="otp_label">كود من 8 أرقام</string>
@@ -605,4 +605,43 @@
     <string name="home_view_chats">عرض المحادثات</string>
     <string name="home_card_customers">العملاء</string>
     <string name="home_action_profile">الملف الشخصي</string>
+    <string name="dashboard_totals">الإجماليات الحالية</string>
+    <string name="dashboard_orders">الطلبات</string>
+    <string name="dashboard_catalog">الكتالوج</string>
+    <string name="dashboard_attention">يحتاج انتباهك</string>
+    <string name="dashboard_all_orders">كل الطلبات</string>
+    <string name="dashboard_pending">بانتظار الموافقة</string>
+    <string name="dashboard_in_progress">قيد التنفيذ</string>
+    <string name="dashboard_completed">مكتملة</string>
+    <string name="dashboard_cancelled">ملغاة</string>
+    <string name="dashboard_products">المنتجات</string>
+    <string name="dashboard_customers">العملاء</string>
+    <string name="dashboard_open_chats">محادثات مفتوحة</string>
+    <string name="dashboard_analytics_note">ستظهر الإيرادات والاتجاهات هنا عند ربط التحليلات.</string>
+    <string name="dashboard_view_orders">عرض الطلبات</string>
+    <string name="dashboard_range_today">اليوم</string>
+    <string name="dashboard_range_7d">٧ أيام</string>
+    <string name="dashboard_range_30d">٣٠ يوم</string>
+    <string name="dashboard_range_12m">١٢ شهر</string>
+    <string name="dashboard_revenue">الإيرادات</string>
+    <string name="dashboard_total_sales">إجمالي المبيعات</string>
+    <string name="dashboard_units_sold">%d وحدة مباعة</string>
+    <string name="dashboard_units_sold_label">الوحدات المباعة</string>
+    <string name="dashboard_avg_order_value">متوسط قيمة الطلب</string>
+    <string name="dashboard_top_product">المنتج الأكثر مبيعاً</string>
+    <string name="dashboard_top_products">المنتجات الأكثر مبيعاً</string>
+    <string name="dashboard_trend">اتجاه المبيعات</string>
+    <string name="dashboard_no_top_product">لا توجد مبيعات في هذه الفترة</string>
+    <string name="dashboard_share_pct">%.1f%% حصة</string>
+    <string name="dashboard_summary">ملخص</string>
+    <string name="dashboard_view_products">عرض المنتجات</string>
+    <string name="dashboard_refresh">تحديث</string>
+    <string name="dashboard_change_vs_previous">%1$s مقارنة بالفترة السابقة</string>
+    <string name="dashboard_change_flat">لا تغيير</string>
+    <string name="dashboard_empty_title">لا توجد مبيعات في هذه الفترة</string>
+    <string name="dashboard_empty_body">جرّب فترة أطول أو عُد بعد طلبك القادم.</string>
+    <string name="dashboard_no_top_products">لا توجد مبيعات منتجات في هذه الفترة.</string>
+    <string name="dashboard_no_trend_data">لا توجد بيانات كافية لعرض الاتجاه بعد.</string>
+    <string name="dashboard_trend_current">هذه الفترة</string>
+    <string name="dashboard_trend_previous">الفترة السابقة</string>
 </resources>
