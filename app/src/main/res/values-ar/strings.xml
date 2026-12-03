@@ -644,4 +644,10 @@
     <string name="dashboard_no_trend_data">لا توجد بيانات كافية لعرض الاتجاه بعد.</string>
     <string name="dashboard_trend_current">هذه الفترة</string>
     <string name="dashboard_trend_previous">الفترة السابقة</string>
+    <string name="customers_title">العملاء</string>
+    <string name="customers_subtitle">من تواصلوا مع نشاطك التجاري</string>
+    <string name="customers_empty_title">لا يوجد عملاء بعد</string>
+    <string name="customers_empty_body">يظهر العملاء هنا بعد تواصلهم مع رقم واتساب الخاص بك.</string>
+    <string name="customers_detail_title">العميل</string>
+    <string name="customers_load_more">عرض المزيد</string>
 </resources>
