@@ -61,6 +61,8 @@ class ForgotViewModelTest {
             otp: String,
             newPassword: String,
         ): ApiResult<Unit> = error("not under test")
+
+        override suspend fun logout(): ApiResult<Unit> = error("not under test")
     }
 
     @Before

@@ -49,4 +49,8 @@ constructor(
                 ResetPasswordRequestDto(email = email, otp = otp, newPassword = newPassword)
             )
         }
+
+    suspend fun logout(): ApiResult<Unit> = errorHandler.safeApiCall {
+        api.logout()
+    }
 }

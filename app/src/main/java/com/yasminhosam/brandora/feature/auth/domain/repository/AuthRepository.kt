@@ -19,4 +19,6 @@ interface AuthRepository {
     suspend fun forgotPassword(email: String): ApiResult<Unit>
 
     suspend fun resetPassword(email: String, otp: String, newPassword: String): ApiResult<Unit>
+
+    suspend fun logout(): ApiResult<Unit>
 }

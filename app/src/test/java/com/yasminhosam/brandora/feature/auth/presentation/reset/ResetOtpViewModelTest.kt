@@ -45,6 +45,8 @@ class ResetOtpViewModelTest {
             gate?.await()
             return resetResult
         }
+
+        override suspend fun logout(): ApiResult<Unit> = error("unused")
     }
 
     @Before
