@@ -30,24 +30,32 @@ constructor(private val repository: ProductsRepository) : ProductPageSource {
                 is CategoryFilter.Category -> ({ product -> product.categoryId == filter.id })
             }
 
-        when (val primary = repository.list(business, offset, categoryId = catId)) {
-            is ApiResult.Success -> {
-                val filtered = primary.data.items.filter(matches)
-                return ApiResult.Success(primary.data.copy(items = filtered))
-            }
-            is ApiResult.Error -> {
-                if (catId == null) return primary
-            }
-        }
-
+        var serverFiltering = catId != null
+        var firstRequest = true
         var nextOffset: Int? = offset
         val collected = mutableListOf<Product>()
         var last: Page<Product>? = null
         while (nextOffset != null) {
             val current = nextOffset
-            when (val result = repository.list(business, current, categoryId = null)) {
-                is ApiResult.Error -> return result
+            when (
+                val result =
+                    repository.list(
+                        business,
+                        current,
+                        categoryId = if (serverFiltering) catId else null,
+                    )
+            ) {
+                is ApiResult.Error -> {
+                    // The backend rejects unknown query params. Only fall back when the very
+                    // first request fails; a later error is a real failure, not a rejection.
+                    if (serverFiltering && firstRequest && catId != null) {
+                        serverFiltering = false
+                        continue
+                    }
+                    return result
+                }
                 is ApiResult.Success -> {
+                    firstRequest = false
                     collected += result.data.items.filter(matches)
                     last = result.data
                     val following = result.data.pagination.nextOffset
