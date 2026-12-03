@@ -1,46 +1,46 @@
 package com.yasminhosam.brandora.feature.inbox.presentation.inbox
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.yasminhosam.brandora.R
+import com.yasminhosam.brandora.core.ui.components.BrandoraAvatar
+import com.yasminhosam.brandora.core.ui.components.BrandoraChip
+import com.yasminhosam.brandora.core.ui.components.BrandoraEmptyState
+import com.yasminhosam.brandora.core.ui.components.BrandoraErrorBanner
+import com.yasminhosam.brandora.core.ui.components.BrandoraErrorState
+import com.yasminhosam.brandora.core.ui.components.BrandoraLedgerRow
+import com.yasminhosam.brandora.core.ui.components.BrandoraLoadingList
+import com.yasminhosam.brandora.core.ui.components.BrandoraScreenHeader
+import com.yasminhosam.brandora.core.ui.components.BrandoraStatusBadge
+import com.yasminhosam.brandora.core.ui.components.BrandoraTextButton
+import com.yasminhosam.brandora.core.ui.theme.BrandoraSpacing
 import com.yasminhosam.brandora.core.ui.theme.BrandoraTheme
 import com.yasminhosam.brandora.feature.inbox.domain.model.ChatMessage
 import com.yasminhosam.brandora.feature.inbox.domain.model.Conversation
@@ -49,7 +49,6 @@ import com.yasminhosam.brandora.feature.inbox.domain.model.Customer
 import com.yasminhosam.brandora.feature.inbox.domain.model.DeliveryStatus
 import com.yasminhosam.brandora.feature.inbox.domain.model.MessageType
 import com.yasminhosam.brandora.feature.inbox.domain.model.SenderType
-import com.yasminhosam.brandora.feature.inbox.presentation.CustomerAvatar
 import com.yasminhosam.brandora.feature.inbox.presentation.asText
 import com.yasminhosam.brandora.feature.inbox.presentation.displayText
 import com.yasminhosam.brandora.feature.inbox.presentation.displayTitle
@@ -77,66 +76,38 @@ fun InboxScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(scheme.primary, RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
-                .padding(horizontal = 8.dp, vertical = 16.dp)
-        ) {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.chat_back),
-                    tint = scheme.onPrimary
-                )
-            }
-            Column(Modifier.padding(start = 4.dp)) {
-                Text(
-                    stringResource(R.string.inbox_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = scheme.onPrimary
-                )
-                Text(
-                    stringResource(R.string.inbox_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onPrimary.copy(alpha = 0.85f)
-                )
-            }
-        }
+        BrandoraScreenHeader(
+            title = stringResource(R.string.inbox_title),
+            supporting = stringResource(R.string.inbox_subtitle),
+            onBack = onBackClick,
+        )
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            horizontalArrangement = Arrangement.spacedBy(BrandoraSpacing.space2),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = BrandoraSpacing.phoneGutter)
+                .padding(bottom = BrandoraSpacing.space3),
         ) {
             InboxFilter.entries.forEach { filter ->
-                FilterChip(
+                BrandoraChip(
+                    label = stringResource(filter.labelRes()),
                     selected = state.filter == filter,
                     onClick = { onEvent(InboxEvent.FilterSelected(filter)) },
-                    label = { Text(stringResource(filter.labelRes())) }
                 )
             }
         }
 
         state.refreshErrorRes?.let { errorRes ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(scheme.errorContainer)
-                    .padding(start = 16.dp, end = 4.dp)
-            ) {
-                Text(
-                    stringResource(errorRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onErrorContainer,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(onClick = { onEvent(InboxEvent.RefreshRequested) }) {
-                    Text(stringResource(R.string.action_retry))
-                }
-            }
+            BrandoraErrorBanner(
+                message = stringResource(errorRes),
+                onRetry = { onEvent(InboxEvent.RefreshRequested) },
+                modifier = Modifier.padding(
+                    start = BrandoraSpacing.phoneGutter,
+                    end = BrandoraSpacing.phoneGutter,
+                    bottom = BrandoraSpacing.space3,
+                ),
+            )
         }
 
         PullToRefreshBox(
@@ -145,38 +116,18 @@ fun InboxScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             when {
-                state.isLoading -> CenteredBox { CircularProgressIndicator() }
-                state.errorRes != null -> CenteredBox {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            stringResource(state.errorRes),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = scheme.error,
-                            modifier = Modifier.padding(horizontal = 24.dp)
-                        )
-                        TextButton(onClick = { onEvent(InboxEvent.RetryClicked) }) {
-                            Text(stringResource(R.string.action_retry))
-                        }
-                    }
-                }
-                state.isEmpty -> CenteredBox {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(horizontal = 32.dp)
-                    ) {
-                        Text(
-                            stringResource(R.string.inbox_empty_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(Modifier.size(8.dp))
-                        Text(
-                            stringResource(R.string.inbox_empty_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = scheme.onSurfaceVariant
-                        )
-                    }
-                }
+                state.isLoading -> BrandoraLoadingList(rows = 6)
+                state.errorRes != null -> BrandoraErrorState(
+                    title = stringResource(state.errorRes),
+                    onRetry = { onEvent(InboxEvent.RetryClicked) },
+                    modifier = Modifier.fillMaxSize(),
+                )
+                state.isEmpty -> BrandoraEmptyState(
+                    title = stringResource(R.string.inbox_empty_title),
+                    body = stringResource(R.string.inbox_empty_body),
+                    icon = Icons.Filled.Email,
+                    modifier = Modifier.fillMaxSize(),
+                )
                 else -> ConversationList(state, onEvent)
             }
         }
@@ -185,92 +136,82 @@ fun InboxScreen(
 
 @Composable
 private fun ConversationList(state: InboxUiState, onEvent: (InboxEvent) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
     val locale = LocalConfiguration.current.locales[0]
     val now = Instant.now()
     val zone = ZoneId.systemDefault()
 
     LazyColumn(Modifier.fillMaxSize()) {
-        items(state.conversations, key = { it.id }) { conversation ->
-            ConversationRow(
-                conversation = conversation,
-                timeText = conversation.lastMessageAt?.let {
-                    ChatTimeFormatter.inboxLabel(it, now, zone, locale).asText()
+        items(state.conversations.distinctBy { it.id }, key = { it.id }) { conversation ->
+            val timeText = conversation.lastMessageAt?.let {
+                ChatTimeFormatter.inboxLabel(it, now, zone, locale).asText()
+            }
+            val wantsToBuy = conversation.wantsToBuy
+            val needsOwnerReply = conversation.needsOwnerReply
+            val badges: (@Composable () -> Unit)? =
+                if (wantsToBuy || needsOwnerReply) {
+                    {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(BrandoraSpacing.space2),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (wantsToBuy) {
+                                BrandoraStatusBadge(
+                                    text = stringResource(R.string.inbox_wants_to_buy),
+                                    tone = BrandoraTheme.semantic.success,
+                                    leadingDot = true,
+                                )
+                            }
+                            if (needsOwnerReply) {
+                                BrandoraStatusBadge(
+                                    text = stringResource(R.string.inbox_needs_reply),
+                                    tone = BrandoraTheme.semantic.warning,
+                                    leadingDot = true,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    null
+                }
+
+            BrandoraLedgerRow(
+                title = conversation.customer.displayTitle(),
+                subtitle = previewText(conversation),
+                leading = {
+                    BrandoraAvatar(
+                        name = conversation.customer.name,
+                        size = 44.dp,
+                    )
                 },
-                onClick = { onEvent(InboxEvent.ConversationClicked(conversation.id)) }
-            )
-            HorizontalDivider(
-                color = scheme.outlineVariant,
-                modifier = Modifier.padding(start = 80.dp)
+                trailing = {
+                    if (timeText != null) {
+                        Text(
+                            text = timeText,
+                            style = BrandoraTheme.type.meta,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                footer = badges,
+                dividerStartInset = BrandoraSpacing.dividerInset,
+                onClick = { onEvent(InboxEvent.ConversationClicked(conversation.id)) },
             )
         }
         item {
             when {
                 state.isLoadingMore -> CenteredRow { CircularProgressIndicator(Modifier.size(24.dp)) }
                 state.loadMoreErrorRes != null -> CenteredRow {
-                    TextButton(onClick = { onEvent(InboxEvent.LoadMoreClicked) }) {
-                        Text(stringResource(state.loadMoreErrorRes))
-                    }
-                }
-                state.hasMore -> CenteredRow {
-                    TextButton(onClick = { onEvent(InboxEvent.LoadMoreClicked) }) {
-                        Text(stringResource(R.string.inbox_load_more))
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ConversationRow(
-    conversation: Conversation,
-    timeText: String?,
-    onClick: () -> Unit
-) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        CustomerAvatar(conversation.customer)
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    conversation.customer.displayTitle(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                if (timeText != null) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        timeText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = scheme.onSurfaceVariant
+                    BrandoraTextButton(
+                        text = stringResource(state.loadMoreErrorRes),
+                        onClick = { onEvent(InboxEvent.LoadMoreClicked) },
                     )
                 }
-            }
-            Text(
-                text = previewText(conversation),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (conversation.needsOwnerReply) {
-                Text(
-                    stringResource(R.string.inbox_needs_reply),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = scheme.error
-                )
+                state.hasMore -> CenteredRow {
+                    BrandoraTextButton(
+                        text = stringResource(R.string.inbox_load_more),
+                        onClick = { onEvent(InboxEvent.LoadMoreClicked) },
+                    )
+                }
             }
         }
     }
@@ -294,16 +235,11 @@ private fun InboxFilter.labelRes(): Int = when (this) {
 }
 
 @Composable
-private fun CenteredBox(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
-}
-
-@Composable
 private fun CenteredRow(content: @Composable () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
-            .padding(12.dp),
+            .padding(BrandoraSpacing.space4),
         contentAlignment = Alignment.Center
     ) { content() }
 }
@@ -319,7 +255,8 @@ private fun InboxScreenPreview() {
                         id = "c1",
                         name = "Mona",
                         aiEnabled = false,
-                        handoffReason = "OWNER_TOOK_OVER"
+                        handoffReason = "OWNER_TOOK_OVER",
+                        wantsToBuy = true
                     ),
                     previewConversation(id = "c2", name = null)
                 ),
@@ -336,7 +273,8 @@ private fun previewConversation(
     id: String,
     name: String?,
     aiEnabled: Boolean = true,
-    handoffReason: String? = null
+    handoffReason: String? = null,
+    wantsToBuy: Boolean = false
 ) = Conversation(
     id = id,
     customer = Customer(id = "u-$id", phone = "20100000000${id.last()}", name = name),
@@ -351,5 +289,6 @@ private fun previewConversation(
         type = MessageType.TEXT,
         status = DeliveryStatus.RECEIVED,
         createdAt = Instant.parse("2026-11-21T10:05:00Z")
-    )
+    ),
+    purchaseMessageId = if (wantsToBuy) "m-$id" else null
 )

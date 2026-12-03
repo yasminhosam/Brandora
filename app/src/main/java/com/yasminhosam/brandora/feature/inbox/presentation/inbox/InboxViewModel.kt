@@ -87,7 +87,7 @@ class InboxViewModel @Inject constructor(
             when (val result = getConversations(status = status, offset = 0)) {
                 is ApiResult.Success -> setState {
                     copy(
-                        conversations = result.data.items,
+                        conversations = result.data.items.distinctBy { it.id },
                         nextOffset = result.data.nextOffset,
                         isLoading = false,
                         isRefreshing = false,
