@@ -19,5 +19,6 @@ internal data class BusinessProfileDto(
     val description: String? = null,
     val category: String? = null,
     val phone: String? = null,
-    val address: String? = null
+    val address: String? = null,
+    val logoUrl: String? = null
 )

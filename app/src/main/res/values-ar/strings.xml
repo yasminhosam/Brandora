@@ -569,4 +569,24 @@
     <string name="settings_logout">تسجيل الخروج</string>
     <string name="settings_logout_confirm_title">تسجيل الخروج</string>
     <string name="settings_logout_confirm_message">هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟</string>
+    <string name="error_business_logo_invalid">ملف صورة الشعار غير صالح. يرجى رفع صورة بصيغة JPEG أو PNG أو WebP.</string>
+    <string name="error_business_logo_unavailable">خدمة الشعار غير متاحة حالياً. يرجى المحاولة لاحقاً.</string>
+    <string name="profile_action_settings">الإعدادات</string>
+    <string name="profile_title">ملف النشاط التجاري</string>
+    <string name="profile_subtitle">إدارة بيانات وهيئة نشاطك التجاري</string>
+    <string name="profile_change_logo">تغيير الشعار</string>
+    <string name="profile_remove_logo">إزالة الشعار</string>
+    <string name="profile_logo_invalid_type">مسموح فقط بملفات JPEG أو PNG أو WebP.</string>
+    <string name="profile_logo_too_large">يجب ألا يتجاوز حجم الشعار 10 ميجابايت.</string>
+    <string name="profile_logo_too_many_pixels">يجب ألا تتجاوز دقة الشعار 25 ميجابكسل.</string>
+    <string name="profile_logo_unreadable">تعذّرت قراءة هذه الصورة.</string>
+    <string name="profile_label_name">اسم النشاط التجاري</string>
+    <string name="profile_label_category">الفئة</string>
+    <string name="profile_label_phone">رقم الهاتف</string>
+    <string name="profile_label_address">العنوان</string>
+    <string name="profile_label_description">الوصف</string>
+    <string name="profile_save">حفظ التغييرات</string>
+    <string name="profile_saving">جارٍ الحفظ…</string>
+    <string name="profile_saved">تم تحديث الملف بنجاح</string>
+    <string name="profile_open_settings">الإعدادات والأسئلة الشائعة</string>
 </resources>

@@ -41,6 +41,7 @@ import com.yasminhosam.brandora.feature.inbox.presentation.navigation.inboxGraph
 import com.yasminhosam.brandora.feature.orders.presentation.navigation.ordersGraph
 import com.yasminhosam.brandora.feature.products.presentation.navigation.productsGraph
 import com.yasminhosam.brandora.feature.settings.presentation.navigation.settingsScreen
+import com.yasminhosam.brandora.feature.profile.presentation.navigation.profileScreen
 import com.yasminhosam.brandora.feature.workinghours.presentation.navigation.workingHoursScreen
 import kotlinx.coroutines.launch
 
@@ -201,6 +202,9 @@ fun AppNavHost(
 
         // Orders tab: nested graph, opened by the bottom bar like the other tabs.
         ordersGraph(nav)
+
+        // Profile is a secondary surface reached from Home.
+        profileScreen(nav)
 
         // Products tab: nested graph, opened by the bottom bar like the other tabs.
         productsGraph(onImport = { nav.navigate(Routes.importGraph()) })
