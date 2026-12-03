@@ -192,9 +192,18 @@ fun AppNavHost(
             HomeScreen(
                 state = state,
                 onEvent = viewModel::onEvent,
+                onOrderClick = { orderId -> nav.navigate(Routes.order(orderId)) },
+                onOrdersClick = {
+                    nav.navigate(Routes.ORDERS) {
+                        popUpTo(Routes.HOME) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
                 onChatsClick = { nav.navigate(Routes.INBOX_GRAPH) },
                 onImportClick = { nav.navigate(Routes.importGraph()) },
-                onWorkingHoursClick = { nav.navigate(Routes.workingHours()) }
+                onWorkingHoursClick = { nav.navigate(Routes.workingHours()) },
+                onProfileClick = { nav.navigate(Routes.PROFILE) { launchSingleTop = true } }
             )
         }
 
