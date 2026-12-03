@@ -54,7 +54,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yasminhosam.brandora.R
 import com.yasminhosam.brandora.core.ui.theme.BrandoraTheme
-import com.yasminhosam.brandora.core.ui.theme.extended
 import com.yasminhosam.brandora.feature.catalogimport.domain.mapping.MappedColumn
 import com.yasminhosam.brandora.feature.catalogimport.domain.mapping.MappingChoice
 import com.yasminhosam.brandora.feature.catalogimport.domain.mapping.MappingInvalidReason
@@ -69,7 +68,7 @@ fun MappingScreen(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val warning = MaterialTheme.extended.warning
+    val warning = BrandoraTheme.semantic.warning
     val showProductCodeWarning = !state.isProductCodeMapped
 
     Column(
