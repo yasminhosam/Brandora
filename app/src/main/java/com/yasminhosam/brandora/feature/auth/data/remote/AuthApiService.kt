@@ -31,4 +31,7 @@ internal interface AuthApiService {
 
     @POST(ApiEndpoints.AUTH_RESET_PASSWORD)
     suspend fun resetPassword(@Body body: ResetPasswordRequestDto)
+
+    @POST(ApiEndpoints.AUTH_LOGOUT)
+    suspend fun logout()
 }

@@ -79,6 +79,12 @@ constructor(
             if (result is ApiResult.Success) sessionStore.clear()
         }
 
+    override suspend fun logout(): ApiResult<Unit> {
+        val result = remote.logout()
+        sessionStore.clear()
+        return result
+    }
+
     private suspend fun expire() {
         // The stored business id is deliberately kept: it is owner-tagged and reconciled by
         // the next login (CurrentBusinessStore.clearUnlessOwnedBy), so the same user keeps
