@@ -64,6 +64,10 @@ private fun ApiResult.Error.specificCodeMessageRes(): Int? =
         "PRODUCT_IMAGE_NOT_FOUND" -> R.string.error_product_image_not_found
         ConversationErrorCodes.CONVERSATION_NOT_FOUND -> R.string.chat_error_conversation_gone
         ConversationErrorCodes.WHATSAPP_WINDOW_CLOSED -> R.string.chat_error_window_closed
+        // Business Profile & Logo errors
+        "BUSINESS_LOGO_INVALID" -> R.string.error_business_logo_invalid
+        "BUSINESS_LOGO_TOO_LARGE" -> R.string.error_file_too_large
+        "BUSINESS_LOGO_UNAVAILABLE" -> R.string.error_business_logo_unavailable
         // Orders: each stable code gets its own explanation so the owner knows what to do next.
         OrderErrorCodes.VALIDATION_ERROR -> R.string.error_bad_request
         OrderErrorCodes.MESSAGE_NOT_FOUND -> R.string.order_error_message_not_found
