@@ -22,6 +22,18 @@ import com.yasminhosam.brandora.feature.orders.domain.usecase.GetOrderUseCase
 import com.yasminhosam.brandora.feature.orders.domain.usecase.RejectOrderUseCase
 import com.yasminhosam.brandora.feature.orders.presentation.detail.OrderDetailEvent
 import com.yasminhosam.brandora.feature.orders.presentation.detail.OrderDetailViewModel
+import com.yasminhosam.brandora.feature.products.domain.ProductsRepository
+import com.yasminhosam.brandora.feature.products.domain.model.Category
+import com.yasminhosam.brandora.feature.products.domain.model.ImageDelete
+import com.yasminhosam.brandora.feature.products.domain.model.ImageUpload
+import com.yasminhosam.brandora.feature.products.domain.model.Images
+import com.yasminhosam.brandora.feature.products.domain.model.InventoryAdjustment
+import com.yasminhosam.brandora.feature.products.domain.model.Page
+import com.yasminhosam.brandora.feature.products.domain.model.Product
+import com.yasminhosam.brandora.feature.products.domain.model.ProductDraft
+import com.yasminhosam.brandora.feature.products.domain.model.StockMovement
+import com.yasminhosam.brandora.feature.products.domain.model.Variant
+import com.yasminhosam.brandora.feature.products.domain.model.VariantDraft
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -39,6 +51,7 @@ import org.junit.Test
 class OrderDetailViewModelTest {
 
     private val repo = FakeOrdersRepository()
+    private val productsRepo = FakeProductsRepository()
 
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
     @After fun tearDown() = Dispatchers.resetMain()
@@ -49,7 +62,8 @@ class OrderDetailViewModelTest {
         RejectOrderUseCase(repo),
         CompleteOrderUseCase(repo),
         CancelOrderUseCase(repo),
-        SavedStateHandle(mapOf(ApiParams.PATH_ORDER_ID to "o1"))
+        SavedStateHandle(mapOf(ApiParams.PATH_ORDER_ID to "o1")),
+        productsRepo
     )
 
     @Test
@@ -212,11 +226,119 @@ class OrderDetailViewModelTest {
         assertFalse(state.cancelConfirmed)
     }
 
+    @Test
+    fun `low stock line generates warning when quantity exceeds stock`() {
+        val lowStockOrder = order(requiresReview = true, reviewReason = "LOW_STOCK")
+        repo.orderResults += ApiResult.Success(lowStockOrder)
+        productsRepo.getResults["p1"] = ApiResult.Success(
+            Product(
+                id = "p1",
+                businessId = "b1",
+                name = "Bag",
+                variants = listOf(
+                    Variant(id = "v1", productId = "p1", businessId = "b1", trackInventory = true, stockQuantity = 1)
+                )
+            )
+        )
+
+        val vm = vm()
+        val state = vm.uiState.value
+
+        assertEquals(1, state.lineStockWarnings["i1"])
+    }
+
+    @Test
+    fun `no stock warning when line quantity is within stock`() {
+        val lowStockOrder = order(requiresReview = true, reviewReason = "LOW_STOCK")
+        repo.orderResults += ApiResult.Success(lowStockOrder)
+        productsRepo.getResults["p1"] = ApiResult.Success(
+            Product(
+                id = "p1",
+                businessId = "b1",
+                name = "Bag",
+                variants = listOf(
+                    Variant(id = "v1", productId = "p1", businessId = "b1", trackInventory = true, stockQuantity = 5)
+                )
+            )
+        )
+
+        val vm = vm()
+        val state = vm.uiState.value
+
+        assertFalse(state.lineStockWarnings.containsKey("i1"))
+    }
+
+    @Test
+    fun `no stock warning when variant is untracked`() {
+        val lowStockOrder = order(requiresReview = true, reviewReason = "LOW_STOCK")
+        repo.orderResults += ApiResult.Success(lowStockOrder)
+        productsRepo.getResults["p1"] = ApiResult.Success(
+            Product(
+                id = "p1",
+                businessId = "b1",
+                name = "Bag",
+                variants = listOf(
+                    Variant(id = "v1", productId = "p1", businessId = "b1", trackInventory = false, stockQuantity = 0)
+                )
+            )
+        )
+
+        val vm = vm()
+        val state = vm.uiState.value
+
+        assertFalse(state.lineStockWarnings.containsKey("i1"))
+    }
+
+    @Test
+    fun `product lookup failure leaves order intact and warnings empty`() {
+        val lowStockOrder = order(requiresReview = true, reviewReason = "LOW_STOCK")
+        repo.orderResults += ApiResult.Success(lowStockOrder)
+        productsRepo.getResults["p1"] = ApiResult.Error(ApiErrorType.NETWORK)
+
+        val vm = vm()
+        val state = vm.uiState.value
+
+        assertEquals("o1", state.order?.id)
+        assertTrue(state.lineStockWarnings.isEmpty())
+        assertTrue(state.order!!.canApprove)
+    }
+
+    @Test
+    fun `insufficient stock error reloads order and refreshes stock warnings`() {
+        val pendingOrder = order(requiresReview = true, reviewReason = "LOW_STOCK")
+        repo.orderResults += ApiResult.Success(pendingOrder)
+        productsRepo.getResults["p1"] = ApiResult.Success(
+            Product(
+                id = "p1",
+                businessId = "b1",
+                name = "Bag",
+                variants = listOf(
+                    Variant(id = "v1", productId = "p1", businessId = "b1", trackInventory = true, stockQuantity = 1)
+                )
+            )
+        )
+
+        repo.approveResults += ApiResult.Error(
+            ApiErrorType.CONFLICT,
+            errorCode = OrderErrorCodes.INVENTORY_INSUFFICIENT_STOCK
+        )
+        repo.orderResults += ApiResult.Success(pendingOrder)
+
+        val vm = vm()
+        vm.onEvent(OrderDetailEvent.ApproveClicked)
+
+        val state = vm.uiState.value
+        assertEquals(listOf("o1", "o1"), repo.getOrderCalls)
+        assertEquals(1, state.lineStockWarnings["i1"])
+    }
+
     private fun order(
         status: OrderStatus = OrderStatus.PENDING_APPROVAL,
         total: String = "100.00",
         unitPrice: String = "50.00",
-        version: Int = 3
+        version: Int = 3,
+        requiresReview: Boolean = false,
+        reviewReason: String? = null
     ) = Order(
         id = "o1",
         businessId = "b1",
@@ -227,8 +349,8 @@ class OrderDetailViewModelTest {
         subtotal = total,
         total = total,
         notes = null,
-        requiresReview = false,
-        reviewReason = null,
+        requiresReview = requiresReview,
+        reviewReason = reviewReason,
         approvedAt = null,
         cancelledAt = null,
         cancelReason = null,
@@ -313,5 +435,29 @@ class OrderDetailViewModelTest {
             cancelCalls += orderId to reason
             return cancelResults.removeFirstOrNull() ?: ApiResult.Error(ApiErrorType.UNKNOWN)
         }
+    }
+
+    private class FakeProductsRepository : ProductsRepository {
+        val getResults = mutableMapOf<String, ApiResult<Product>>()
+
+        override suspend fun get(business: String, id: String): ApiResult<Product> =
+            getResults[id] ?: ApiResult.Error(ApiErrorType.NOT_FOUND)
+
+        override suspend fun list(business: String, offset: Int, categoryId: String?): ApiResult<Page<Product>> = error("unused")
+        override suspend fun save(business: String, id: String?, draft: ProductDraft): ApiResult<Product> = error("unused")
+        override suspend fun setActive(business: String, id: String, active: Boolean): ApiResult<Product> = error("unused")
+        override suspend fun categories(business: String, offset: Int): ApiResult<Page<Category>> = error("unused")
+        override suspend fun createCategory(business: String, name: String): ApiResult<Category> = error("unused")
+        override suspend fun renameCategory(business: String, id: String, name: String): ApiResult<Category> = error("unused")
+        override suspend fun deleteCategory(business: String, id: String): ApiResult<Unit> = error("unused")
+        override suspend fun variants(business: String, product: String, offset: Int): ApiResult<Page<Variant>> = error("unused")
+        override suspend fun saveVariant(business: String, product: String, id: String?, draft: VariantDraft): ApiResult<Variant> = error("unused")
+        override suspend fun setVariantActive(business: String, productId: String, variantId: String, active: Boolean): ApiResult<Variant> = error("unused")
+        override suspend fun upload(business: String, product: String, files: List<ImageUpload>): ApiResult<Images> = error("unused")
+        override suspend fun main(business: String, product: String, image: String): ApiResult<Images> = error("unused")
+        override suspend fun order(business: String, product: String, ids: List<String>): ApiResult<Images> = error("unused")
+        override suspend fun deleteImage(business: String, product: String, image: String): ApiResult<ImageDelete> = error("unused")
+        override suspend fun adjust(business: String, product: String, variant: String, quantity: Int?): ApiResult<InventoryAdjustment> = error("unused")
+        override suspend fun movements(business: String, product: String, variant: String, offset: Int): ApiResult<Page<StockMovement>> = error("unused")
     }
 }
