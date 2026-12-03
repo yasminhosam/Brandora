@@ -21,10 +21,6 @@ abstract class ProductsDataModule {
 
     @Binds abstract fun imageReader(implementation: ProductImageFiles): ProductImageReader
 
-    /**
-     * Client-side category filtering: the backend GET /products currently accepts only limit/offset
-     * (verified against backend main on 2026-11-07). When `?categoryId=` lands server-side, rebind
-     * this to ServerCategoryParamPageSource — screens stay untouched.
-     */
+    /** Primary page source: uses `?categoryId=` query param with fallback to local filtering. */
     @Binds abstract fun pageSource(implementation: FetchAllFilterPageSource): ProductPageSource
 }

@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.yasminhosam.brandora.R
 import com.yasminhosam.brandora.core.ui.theme.BrandoraTheme
-import com.yasminhosam.brandora.core.ui.theme.extended
 import com.yasminhosam.brandora.feature.products.domain.CategoryFilter
 import com.yasminhosam.brandora.feature.products.domain.model.*
 
@@ -139,7 +138,7 @@ internal fun ProductsBrowse(
                             else MaterialTheme.typography.bodyMedium,
                         color =
                             if (p.basePrice != null) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.extended.textMuted,
+                            else BrandoraTheme.semantic.textMuted,
                     )
                     ProductStatusBadge(p)
                 }

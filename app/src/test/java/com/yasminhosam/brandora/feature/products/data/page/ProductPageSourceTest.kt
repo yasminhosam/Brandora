@@ -166,7 +166,7 @@ class ProductPageSourceTest {
         assertTrue(result is ApiResult.Success)
         val data = (result as ApiResult.Success).data
         assertEquals(listOf("m1", "m2", "m3", "m4"), data.items.map { it.id })
-        assertEquals(listOf(0 to null, 20 to null), fake.listCalls)
+        assertEquals(listOf(0 to "c1", 20 to "c1"), fake.listCalls)
         assertEquals(40, data.pagination.nextOffset)
     }
 
@@ -184,7 +184,7 @@ class ProductPageSourceTest {
         val data = (result as ApiResult.Success).data
         assertTrue(data.items.isEmpty())
         assertFalse(data.pagination.hasMore)
-        assertEquals(listOf(0 to null, 20 to null), fake.listCalls)
+        assertEquals(listOf(0 to "c1", 20 to "c1"), fake.listCalls)
     }
 
     @Test
