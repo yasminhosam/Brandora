@@ -22,30 +22,32 @@ import com.yasminhosam.brandora.R
 import com.yasminhosam.brandora.core.ui.theme.BrandoraTheme
 
 /**
- * Centered Brandora lockup shown at the top of every auth screen, above the title.
+ * Centered Brandora mark shown at the top of every auth screen, above the title.
  *
- * The stacked artwork lives as `ic_brandora_logo_compact` in both `drawable/` and
- * `drawable-night/`, so Android swaps it with the theme (light: navy wordmark,
- * dark: white wordmark) — one resource name, no code.
+ * The square artwork has explicit light and dark drawables (light: terracotta mark on
+ * transparent; dark: apricot mark on transparent). The variant is picked from the app's
+ * resolved theme rather than the system night qualifier, so the mark stays in sync with
+ * the screen even when the user overrides the theme in Settings.
  *
- * Sizing/cropping: the canvas (448x360) carries ~34 units of head room above the lockup
- * and ~110 units of empty space below the wordmark (which ends at y=250.5). At 160dp
- * wide the scale is 160/448 = 0.357, so the artwork ends at ~89.5dp; the top-aligned
- * 160x96dp crop keeps all of it plus a small margin and drops the dead space, leaving
- * the gap to the title to the Spacer at the call site. Re-check the height if the
- * artwork is ever re-exported with different padding.
+ * Sizing: the 108x108 canvas carries transparent padding around the mark. Scaling it
+ * with [ContentScale.Fit] into the existing 160x96dp header box keeps the entire mark
+ * visible and centered without changing auth screen spacing.
  */
 @Composable
 fun AuthBrandHeader(modifier: Modifier = Modifier) {
+    val mark = if (BrandoraTheme.isDark) {
+        R.drawable.ic_brandora_logo_compact_dark
+    } else {
+        R.drawable.ic_brandora_logo_compact
+    }
     Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Image(
-            // The wordmark IS the brand name; nothing else on these screens says
-            // "Brandora", so announce it once when TalkBack enters the screen.
-            painter = painterResource(R.drawable.ic_brandora_logo_compact),
+            // The mark represents the brand name, so announce it once when TalkBack
+            // enters the screen.
+            painter = painterResource(mark),
             contentDescription = stringResource(R.string.app_name),
-            // autoMirrored was removed from the vectors: the Latin wordmark must not
-            // flip in Arabic. The crop only trims the canvas padding below the art.
-            contentScale = ContentScale.Crop,
+            // autoMirrored was removed from the vectors so the mark does not flip in Arabic.
+            contentScale = ContentScale.Fit,
             alignment = Alignment.TopCenter,
             modifier = Modifier.width(160.dp).height(96.dp)
         )
@@ -53,9 +55,9 @@ fun AuthBrandHeader(modifier: Modifier = Modifier) {
 }
 
 /**
- * Renders the header on the real dark surface (drawable-night picks the white wordmark
- * and the #3B5BC4 strokes via the preview's uiMode) so the contrast can be judged in the
- * Android Studio preview pane without running the app.
+ * Renders the header on the real dark surface (the app theme resolves to dark in the
+ * preview) so the contrast can be judged in the Android Studio preview pane without
+ * running the app.
  */
 @Preview(name = "Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable

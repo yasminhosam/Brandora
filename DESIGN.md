@@ -177,7 +177,6 @@ The theme has since been migrated from the navy/indigo proposal to the Terracott
 - One intentional raw color pair remains in the shared dark Home gradient (`#29201B → #3A2519` in `BrandoraHeaders.kt`); see §14.2. It is not a scheme role.
 - `MaterialTheme.extended` remains only as a deprecated alias in `StatusStyle.kt`; no call sites use it.
 - `BrandPalette.Amber` (`#F59E0B`) is defined but has no verified UI usage; `BrandPalette.Cyan` (`#38BDF8`) has no Kotlin call sites (the logo vectors use it, and the `live` tone has its own values).
-- The pre-Compose window background resources (`values/colors.xml`, `values-night/colors.xml`) still hold `#F7F8FC` / `#0A0F1E` while their comments claim to mirror Paper/Ink. They are outside the Compose scheme and need a separate resource fix.
 - This status confirms the color system, not every screen's layout or component conformance; Phase 3 screen work remains as recorded in §24.
 
 ## 4. Screen inventory
@@ -1618,7 +1617,7 @@ Rules:
 - `Shape.kt` and `Spacing.kt` added; `Type.kt` replaced with the full scale plus `eyebrow`, `meta`, `moneyXL/L/M/S`, `code` (tabular figures).
 - `Theme.kt` now passes `typography` and `shapes`, and exposes `BrandoraTheme.semantic`, `.type`, `.shapes`, `.spacing`, `.brand`.
 - Manrope 600/700, Inter 400–700, and Noto Sans Arabic 400–700 bundled as static instances (~1.1 MB); Arabic switches family and gains ~10% line height.
-- `values-night/`, `values-v31/`, `values-night-v31/` themes added with a branded splash; template colors removed except `brandora_window_background`, which still carries the legacy `#F7F8FC` / `#0A0F1E` values (see §3.6 and Appendix C).
+- `values-night/`, `values-v31/`, `values-night-v31/` themes added with a branded splash; template colors removed except `brandora_window_background`, which originally carried legacy `#F7F8FC` / `#0A0F1E` values (now synchronized with Paper/Ink).
 - `assembleDebug` and unit tests pass.
 
 All 27 legacy `MaterialTheme.extended` reads were migrated to `BrandoraTheme.semantic` in Phase 1; the old accessor remains only as a `@Deprecated` alias so nothing silently regresses.
@@ -1862,7 +1861,7 @@ Semantic tones remain application states, not brand actions. Navy and indigo are
 
 # Appendix C — Historical implementation plan
 
-This table records the original file-impact plan. Most rows shipped in Phases 0–3A; current status and remaining work are tracked in §24. It is not a pending checklist. The remaining resource cleanup is the legacy window background noted below.
+This table records the original file-impact plan. Most rows shipped in Phases 0–3A; current status and remaining work are tracked in §24. It is not a pending checklist. All original file-impact items are now complete.
 
 | File | Change |
 |---|---|
@@ -1885,7 +1884,7 @@ This table records the original file-impact plan. Most rows shipped in Phases 0�
 | `feature/business/...` | Add scroll/IME; apply form components. |
 | `feature/workinghours/...` | Apply top bar, day rows, sticky save. |
 | `res/values/themes.xml` | Add night theme + splash. (Shipped; splash background still resolves to `brandora_window_background`.) |
-| `res/values/colors.xml`, `res/values-night/colors.xml` | **Remaining:** replace the legacy `brandora_window_background` values (`#F7F8FC` light / `#0A0F1E` dark) with Paper/Ink; see §3.6. |
+| `res/values/colors.xml`, `res/values-night/colors.xml` | Shipped: `brandora_window_background` now matches Paper (`#FAFAF9`) and Ink (`#140F0C`); see §3.6. |
 | `res/font/` | Add Manrope, Inter, Noto Sans Arabic (approved). |
 
 ---
