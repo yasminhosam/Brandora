@@ -4,14 +4,30 @@ package com.yasminhosam.brandora.feature.products.presentation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,9 +35,18 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yasminhosam.brandora.R
+import com.yasminhosam.brandora.core.ui.components.BrandoraButton
+import com.yasminhosam.brandora.core.ui.components.BrandoraChip
+import com.yasminhosam.brandora.core.ui.components.BrandoraDialog
+import com.yasminhosam.brandora.core.ui.components.BrandoraSectionHeader
+import com.yasminhosam.brandora.core.ui.components.BrandoraTextButton
+import com.yasminhosam.brandora.core.ui.components.BrandoraTopBar
+import com.yasminhosam.brandora.core.ui.theme.BrandoraSpacing
 import com.yasminhosam.brandora.core.ui.theme.BrandoraTheme
 import com.yasminhosam.brandora.feature.products.domain.ProductRules
-import com.yasminhosam.brandora.feature.products.domain.model.*
+import com.yasminhosam.brandora.feature.products.domain.model.Product
+import com.yasminhosam.brandora.feature.products.domain.model.Variant
+import com.yasminhosam.brandora.feature.products.domain.model.VariantDraft
 
 /**
  * Create/edit variant: grouped sections (Details / Options / Inventory), a sticky Save+Cancel bar
@@ -37,6 +62,7 @@ internal fun VariantEditor(
     event: (ProductsEvent) -> Unit,
     onSave: (String?, VariantDraft) -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
     val busy = state.busy
     var sku by rememberSaveable(initial?.id) { mutableStateOf(initial?.sku.orEmpty()) }
     var price by rememberSaveable(initial?.id) { mutableStateOf(initial?.unitPrice.orEmpty()) }
@@ -55,35 +81,65 @@ internal fun VariantEditor(
             values != (initial?.optionValues ?: emptyMap<String, String>()) ||
             active != (initial?.isActive ?: true)
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
-    // Composed after the route's own handler, so while the editor holds changes this one wins.
+    val handleCancel = { if (dirty) confirmDiscard = true else onCancel() }
+
+    BackHandler(enabled = busy) {}
     BackHandler(enabled = dirty && !busy) { confirmDiscard = true }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+    Column(
+        Modifier.fillMaxSize()
+            .background(scheme.background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding(),
+    ) {
+        BrandoraTopBar(
+            title = stringResource(
+                if (initial == null) R.string.pm_add_variant else R.string.pm_edit_variant,
+            ),
+            onBack = { if (!busy) handleCancel() },
+            showDivider = true,
+            actions = {
+                if (busy) {
+                    Box(
+                        Modifier.size(BrandoraSpacing.touchTarget),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(BrandoraSpacing.space6),
+                            strokeWidth = 2.dp,
+                        )
+                    }
+                }
+            },
+        )
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                stringResource(
-                    if (initial == null) R.string.pm_add_variant else R.string.pm_edit_variant
+            Modifier.weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    horizontal = BrandoraSpacing.phoneGutter,
+                    vertical = BrandoraSpacing.space5,
                 ),
-                style = MaterialTheme.typography.headlineSmall,
+            verticalArrangement = Arrangement.spacedBy(BrandoraSpacing.space4),
+        ) {
+            ProductError(
+                state = state,
+                onRetry = { event(ProductsEvent.Retry) },
+                modifier = Modifier.fillMaxWidth(),
             )
-            ProductError(state) { event(ProductsEvent.Retry) }
-            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
 
-            SectionHeader(R.string.pm_details)
+            BrandoraSectionHeader(title = stringResource(R.string.pm_details))
             Field(
-                sku,
-                { sku = it },
-                R.string.pm_sku,
+                value = sku,
+                change = { sku = it },
+                label = R.string.pm_sku,
                 enabled = !busy,
                 error = if (skuError) R.string.pm_sku_error else null,
             )
             Field(
-                price,
-                { price = it },
-                R.string.pm_unit_price,
+                value = price,
+                change = { price = it },
+                label = R.string.pm_unit_price,
                 enabled = !busy,
                 keyboard = KeyboardType.Decimal,
                 error = if (priceError) R.string.pm_price_error else null,
@@ -91,60 +147,84 @@ internal fun VariantEditor(
             Text(
                 stringResource(R.string.pm_price_inheritance),
                 style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
             )
 
             if (product.options.isNotEmpty()) {
-                SectionHeader(R.string.pm_options)
+                BrandoraSectionHeader(title = stringResource(R.string.pm_options))
                 product.options.forEach { (name, allowed) ->
-                    Text(name, style = MaterialTheme.typography.titleMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = scheme.onSurface,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(BrandoraSpacing.space2),
+                        verticalArrangement = Arrangement.spacedBy(BrandoraSpacing.space2),
+                    ) {
                         allowed.forEach { value ->
-                            FilterChip(
-                                values[name] == value,
-                                { values = values + (name to value) },
-                                label = { Text(value) },
+                            BrandoraChip(
+                                label = value,
+                                selected = values[name] == value,
+                                onClick = { values = values + (name to value) },
                                 enabled = !busy,
                             )
                         }
                     }
                 }
-                if (selectionError)
+                if (selectionError) {
                     Text(
                         stringResource(R.string.pm_variant_invalid),
-                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.error,
                     )
+                }
             }
 
-            SectionHeader(R.string.pm_inventory)
-            if (initial != null)
-                Row {
-                    Checkbox(active, { active = it }, enabled = !busy)
-                    Text(stringResource(R.string.pm_active))
+            BrandoraSectionHeader(title = stringResource(R.string.pm_inventory))
+            if (initial != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(BrandoraSpacing.space2),
+                ) {
+                    Checkbox(checked = active, onCheckedChange = { active = it }, enabled = !busy)
+                    Text(
+                        stringResource(R.string.pm_active),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = scheme.onSurface,
+                    )
                 }
+            }
             // B8: creation carries no quantity, so point at the place where it is set.
-            if (initial == null)
+            if (initial == null) {
                 Text(
                     stringResource(R.string.pm_set_stock_hint),
                     style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
                 )
+            }
         }
-        HorizontalDivider()
+        HorizontalDivider(color = scheme.outlineVariant)
         Row(
             Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .background(scheme.surfaceContainer)
+                .padding(
+                    horizontal = BrandoraSpacing.phoneGutter,
+                    vertical = BrandoraSpacing.space4,
+                ),
+            horizontalArrangement = Arrangement.spacedBy(BrandoraSpacing.space4),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Button(
-                {
+            BrandoraButton(
+                text = stringResource(R.string.pm_save),
+                onClick = {
                     saveAttempted = true
                     // Identical gate to before: compute every rule, dispatch only when all pass.
                     val invalidNow =
                         !ProductRules.selectionMatches(product.options, values) ||
                             !ProductRules.validMoney(price.trim()) ||
                             sku.trim().codePointCount(0, sku.trim().length) > 200
-                    if (!invalidNow)
+                    if (!invalidNow) {
                         onSave(
                             initial?.id,
                             VariantDraft(
@@ -154,48 +234,42 @@ internal fun VariantEditor(
                                 isActive = if (initial != null) active else null,
                             ),
                         )
+                    }
                 },
                 enabled = !busy,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.weight(1f).height(52.dp),
-            ) {
-                if (busy)
-                    CircularProgressIndicator(
-                        Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                else Text(stringResource(R.string.pm_save))
-            }
-            TextButton(
-                { if (dirty) confirmDiscard = true else onCancel() },
+                loading = busy,
+                modifier = Modifier.weight(1f),
+            )
+            BrandoraTextButton(
+                text = stringResource(R.string.pm_cancel),
+                onClick = handleCancel,
                 enabled = !busy,
-            ) {
-                Text(stringResource(R.string.pm_cancel))
-            }
+            )
         }
     }
-    if (confirmDiscard)
-        AlertDialog(
+    if (confirmDiscard) {
+        BrandoraDialog(
+            title = stringResource(R.string.pm_confirm_title),
             onDismissRequest = { confirmDiscard = false },
-            title = { Text(stringResource(R.string.pm_confirm_title)) },
             text = { Text(stringResource(R.string.pm_confirm_discard)) },
             confirmButton = {
-                TextButton(
-                    {
+                BrandoraTextButton(
+                    text = stringResource(R.string.pm_discard),
+                    onClick = {
                         confirmDiscard = false
                         onCancel()
-                    }
-                ) {
-                    Text(stringResource(R.string.pm_discard))
-                }
+                    },
+                    destructive = true,
+                )
             },
             dismissButton = {
-                TextButton({ confirmDiscard = false }) {
-                    Text(stringResource(R.string.pm_cancel))
-                }
+                BrandoraTextButton(
+                    text = stringResource(R.string.pm_cancel),
+                    onClick = { confirmDiscard = false },
+                )
             },
         )
+    }
 }
 
 @Preview(name = "Variant editor / create", showBackground = true)
@@ -203,13 +277,12 @@ internal fun VariantEditor(
 private fun VariantEditorCreatePreview() {
     BrandoraTheme {
         VariantEditor(
-            product =
-                Product(
-                    "p1",
-                    "b",
-                    "T-Shirt",
-                    options = mapOf("Size" to listOf("S", "M", "L")),
-                ),
+            product = Product(
+                "p1",
+                "b",
+                "T-Shirt",
+                options = mapOf("Size" to listOf("S", "M", "L")),
+            ),
             initial = null,
             state = ProductsState(businessId = "b"),
             onCancel = {},

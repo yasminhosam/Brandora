@@ -15,12 +15,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,65 +90,59 @@ fun BrandoraRoot(
         }
     }
 
-    // Products hides the bar on its nested screens (detail/inventory/editors) by writing this;
-    // every other destination relies on isTopLevel() alone.
-    val bottomBarVisible = rememberSaveable { mutableStateOf(true) }
-
-    CompositionLocalProvider(LocalBottomBarVisible provides bottomBarVisible) {
-        Scaffold(
-            // Screens handle the status bar themselves; avoid applying it twice.
-            contentWindowInsets = WindowInsets(0),
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            bottomBar = {
-                AnimatedVisibility(
-                    visible = backStackEntry?.destination.isTopLevel() && bottomBarVisible.value,
-                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
-                    exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
-                ) {
-                    AppBottomBar(nav)
-                }
-            },
-        ) { innerPadding ->
-            val start = startDestination
-            if (start == null) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        val error = startupError
-                        if (error != null) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                                modifier = Modifier.padding(24.dp),
-                            ) {
-                                Text(
-                                    stringResource(error.type.messageRes()),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                                Spacer(Modifier.height(16.dp))
-                                Button(onClick = { retryCount++ }) {
-                                    Text(stringResource(R.string.action_retry))
-                                }
+    Scaffold(
+        // Screens handle the status bar themselves; avoid applying it twice.
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            AnimatedVisibility(
+                visible = backStackEntry?.destination.isTopLevel(),
+                enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
+                exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
+            ) {
+                AppBottomBar(nav)
+            }
+        },
+    ) { innerPadding ->
+        val start = startDestination
+        if (start == null) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+            ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    val error = startupError
+                    if (error != null) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier.padding(24.dp),
+                        ) {
+                            Text(
+                                stringResource(error.type.messageRes()),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            Button(onClick = { retryCount++ }) {
+                                Text(stringResource(R.string.action_retry))
                             }
-                        } else {
-                            CircularProgressIndicator()
                         }
+                    } else {
+                        CircularProgressIndicator()
                     }
                 }
-            } else {
-                AppNavHost(
-                    nav = nav,
-                    startDestination = start,
-                    snackbarHostState = snackbarHostState,
-                    // The bar's height already carries the navigation-bar inset, so consuming
-                    // innerPadding keeps screens that add navigationBarsPadding() from doubling
-                    // it — and stops consuming the moment the bar is hidden.
-                    modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
-                )
             }
+        } else {
+            AppNavHost(
+                nav = nav,
+                startDestination = start,
+                snackbarHostState = snackbarHostState,
+                // The bar's height already carries the navigation-bar inset, so consuming
+                // innerPadding keeps screens that add navigationBarsPadding() from doubling
+                // it — and stops consuming the moment the bar is hidden.
+                modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+            )
         }
     }
 }

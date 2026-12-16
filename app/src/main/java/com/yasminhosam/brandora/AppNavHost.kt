@@ -238,7 +238,13 @@ fun AppNavHost(
         profileScreen(nav)
 
         // Products tab: nested graph, opened by the bottom bar like the other tabs.
-        productsGraph(onImport = { nav.navigate(Routes.importGraph()) })
+        productsGraph(
+            nav = nav,
+            onImport = { nav.navigate(Routes.importGraph()) },
+            onMessage = { message ->
+                appScope.launch { snackbarHostState.showSnackbar(message) }
+            },
+        )
         inboxGraph(nav)
 
         // Settings is a secondary surface reached from Home.

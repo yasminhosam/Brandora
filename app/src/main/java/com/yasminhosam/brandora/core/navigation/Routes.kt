@@ -30,10 +30,16 @@ object Routes {
     // Products doubles as the nested graph route, so the tab keeps a single route.
     const val PRODUCTS = "products"
 
-    // Products graph destinations. Detail, editors, the variant screens and the inventory
-    // screen run inside ProductsRoute as one compose state machine, so only the graph start
-    // needs a route.
+    // Products graph destinations. Browse is the tab root; detail, editors, the variant
+    // screens and inventory are real destinations so the bottom bar hides on them and system
+    // back pops one screen at a time.
     const val PRODUCTS_BROWSE = "products/browse"
+    const val PRODUCT_DETAIL = "products/detail/{productId}"
+    const val PRODUCT_CREATE = "products/new"
+    const val PRODUCT_EDIT = "products/edit/{productId}"
+    const val VARIANT_CREATE = "products/variant/new/{productId}"
+    const val VARIANT_EDIT = "products/variant/edit/{productId}/{variantId}"
+    const val VARIANT_INVENTORY = "products/inventory/{productId}/{variantId}"
 
     // Import flow: one nested graph, opened from Home or Products, or automatically on first
     // run after business creation (onboarding = true, which is what offers the Skip action).
@@ -73,6 +79,18 @@ object Routes {
         "orders/new/$messageId?conversationId=${URLEncoder.encode(conversationId, Charsets.UTF_8.name())}"
 
     fun orderEdit(orderId: String) = "orders/edit/$orderId"
+
+    fun product(productId: String) = "products/detail/$productId"
+
+    fun productEdit(productId: String) = "products/edit/$productId"
+
+    fun variantCreate(productId: String) = "products/variant/new/$productId"
+
+    fun variantEdit(productId: String, variantId: String) =
+        "products/variant/edit/$productId/$variantId"
+
+    fun inventory(productId: String, variantId: String) =
+        "products/inventory/$productId/$variantId"
 
     fun importGraph(onboarding: Boolean = false) = "import?onboarding=$onboarding"
 

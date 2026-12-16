@@ -216,8 +216,10 @@
     <string name="pm_import">استيراد Excel</string>
     <string name="pm_add">إضافة منتج</string>
     <string name="pm_back">العودة للمنتجات</string>
-    <string name="pm_empty">لا توجد منتجات بعد. أضف منتجًا يدويًا أو استورد Excel ثم أضف صوره.</string>
-    <string name="pm_empty_category">لا توجد منتجات في هذه الفئة بعد. امسح التصفية لعرض كل المنتجات.</string>
+    <string name="pm_empty_title">لا توجد منتجات بعد</string>
+    <string name="pm_empty">أضف منتجًا يدويًا أو استورد Excel ثم أضف صوره.</string>
+    <string name="pm_empty_category_title">لا توجد منتجات في هذه الفئة</string>
+    <string name="pm_empty_category">امسح التصفية لعرض كل المنتجات.</string>
     <string name="pm_filter_all">الكل</string>
     <string name="pm_manage_categories">إدارة الفئات</string>
     <string name="pm_add_manually">إضافة يدويًا</string>
@@ -236,6 +238,9 @@
     <string name="pm_more">عرض المزيد</string>
     <string name="pm_external_value">كود الاستيراد: %1$s</string>
     <string name="pm_base_value">السعر الأساسي: %1$s</string>
+    <string name="pm_base_price_label">السعر الأساسي</string>
+    <string name="pm_effective_price_label">السعر الفعلي</string>
+    <string name="pm_available_quantity">الكمية المتاحة</string>
     <string name="pm_edit">تعديل</string>
     <string name="pm_deactivate">إيقاف</string>
     <string name="pm_activate">إعادة تفعيل</string>
