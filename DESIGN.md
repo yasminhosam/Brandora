@@ -1,8 +1,8 @@
 # Brandora Design System (BDS)
 
-**Status:** Living specification — Phases 0–3A, Dashboard v2, and Profile/Settings shipped; see §24.
-**Version:** 0.3
-**Date:** 2026-12-01
+**Status:** Living specification — Phases 0–3A, Dashboard v2, and Profile/Settings shipped; palette synchronized with the implementation on 2026-12-16; see §24.
+**Version:** 0.4
+**Date:** 2026-12-16
 **Scope:** Android app (Jetpack Compose, Material 3), light and dark themes, phone and tablet.
 
 ---
@@ -11,7 +11,7 @@
 
 This document is both an audit and a specification.
 
-- **Part 1** describes what exists today and why it does not feel coherent.
+- **Part 1** describes the pre-revision baseline recorded by the original audit and the problems it found.
 - **Part 2** defines the proposed Brandora identity and design tokens.
 - **Part 3** specifies reusable components, navigation, screen layouts, data visualization, states, motion, and accessibility.
 - **Part 4** gives a phased implementation plan and acceptance criteria.
@@ -51,9 +51,11 @@ Not reviewed: backend contracts beyond what the UI consumes, analytics, and perf
 
 ## 3. Theme foundation audit
 
+> **Historical audit (pre-revision).** §3.1–3.5 record the theme as it existed before the Terracotta revision. They are kept for the audit trail and should not be read as the current implementation. §3.6 records the current implementation status; `Color.kt` remains the source of truth for values.
+
 ### 3.1 `Color.kt`
 
-**What exists**
+**What existed (pre-revision)**
 
 - 86 color literals.
 - A light palette (`NavyPrimary #1E3A8A`, violet tertiary `#5B21B6`, blue-tinted background `#F4F6FB`, white surface).
@@ -83,7 +85,7 @@ Not reviewed: backend contracts beyond what the UI consumes, analytics, and perf
 
 ### 3.2 `Theme.kt`
 
-**What exists**
+**What existed (pre-revision)**
 
 - `lightColorScheme` and `darkColorScheme` with primary, secondary, tertiary, error, surface, outline, and container roles.
 - A `BrandoraExtendedColors` model with `StatusColors` and `HeroColors`, exposed through `BrandoraTheme.extended`.
@@ -103,7 +105,7 @@ Not reviewed: backend contracts beyond what the UI consumes, analytics, and perf
 
 ### 3.3 `Type.kt`
 
-**What exists**
+**What existed (pre-revision)**
 
 - A single `bodyLarge` override: 16 sp / 24 sp / 0.5 sp letter spacing, default family.
 - Commented-out `titleLarge` and `labelSmall` examples from the Android Studio template.
@@ -121,7 +123,7 @@ Not reviewed: backend contracts beyond what the UI consumes, analytics, and perf
 
 The brief refers to `ExtendedColors.kt`; no such file exists. Extended colors are split across `Theme.kt` and `StatusStyle.kt`.
 
-**What exists**
+**What existed (pre-revision)**
 
 - `StatusStyle(content, container)` and `ExtendedColors(textMuted, success, warning, info, danger)`.
 - Convenience aliases: `pending = warning`, `approved = success`, `inProgress = info`, `cancelled = danger`.
@@ -147,6 +149,35 @@ The brief refers to `ExtendedColors.kt`; no such file exists. Extended colors ar
 | **P1** | Status semantics conflate cancelled/rejected, in-progress/AI. |
 | **P1** | No numeric typography for money and quantities. |
 | **P2** | Stale docs, template artifacts, unused resources. |
+
+### 3.6 Current implementation status (2026-12-16)
+
+The theme has since been migrated from the navy/indigo proposal to the Terracotta palette. `Color.kt` is authoritative.
+
+**Migration completed**
+
+- `Color.kt` centralizes the brand tokens in `BrandPalette` (`Ink`, `Terracotta`, `TerracottaDeep`, `Violet`, `Cyan`, `Amber`, `Paper`, `White`) and defines complete light and dark `ColorScheme`s, including `surfaceDim`, `surfaceBright`, the full surface-container ramp, inverse roles, and `scrim`.
+- Light primary is Terracotta `#C2410C`; dark primary is a lighter apricot `#FB923C`; dark background is Brand Ink `#140F0C`. The schemes are now tonal translations of one another, and cyan is no longer a primary color.
+- `surfaceTint` is `Color.Transparent` in both schemes, preserving the flat ledger direction.
+- `StatusStyle.kt` is the single extended-color model: `success`, `warning`, `danger`, `info`, `neutral`, `ai`, `live`, each with `content`, `container`, `onContainer`, and `border`. `cancelled` and `inactive` map to `neutral`; AI and live have dedicated tones.
+- `Theme.kt` passes typography and shapes to `MaterialTheme`, provides `BrandoraTheme.semantic`, and does not enable dynamic color. The unused `Hero` palette and the duplicate `BrandoraExtendedColors` model are gone.
+- Feature screens use theme roles: no raw color literals remain in feature code, and `BrandoraTheme.semantic` is the accessor in use.
+
+**Historical findings addressed**
+
+- Two visual brands (navy light / cyan dark): resolved by the shared terracotta-ink tonal system.
+- Cyan used as a primary color: resolved; it is no longer a primary, remaining a logo spark and the `live` tone.
+- Violet conflated between AI and “In Progress”: resolved; `info` is slate-blue and `ai` is violet.
+- Cancelled/rejected conflated as danger: resolved; cancelled is `neutral`.
+- Typography and shapes not wired: resolved; both are passed to `MaterialTheme`.
+- Two extended-color systems: resolved; `StatusStyle.kt` is the only model.
+
+**Still open or not universal**
+
+- One intentional raw color pair remains in the shared dark Home gradient (`#29201B → #3A2519` in `BrandoraHeaders.kt`); see §14.2. It is not a scheme role.
+- `MaterialTheme.extended` remains only as a deprecated alias in `StatusStyle.kt`; no call sites use it.
+- `BrandPalette.Amber` (`#F59E0B`) is defined but has no verified UI usage; `BrandPalette.Cyan` (`#38BDF8`) has no Kotlin call sites (the logo vectors use it, and the `live` tone has its own values).
+- This status confirms the color system, not every screen's layout or component conformance; Phase 3 screen work remains as recorded in §24.
 
 ## 4. Screen inventory
 
@@ -478,7 +509,7 @@ No `Shapes.kt`. Material components use their defaults; custom components use li
 5. **State is part of the design.** Loading, empty, error, offline, partial, and success are designed states, not afterthoughts.
 6. **Numbers are first-class.** Money, quantities, and counts use tabular figures, right alignment, and consistent currency formatting.
 7. **Calm under pressure.** No shouting red, no bouncing motion, no confetti. Urgency is expressed by placement, labels, and one warm accent.
-8. **Brandora is recognizable in grayscale.** The logo mark, the ink navy, the ledger rules, and the violet AI accent should identify the product even without color.
+8. **Brandora is recognizable in grayscale.** The logo mark, the ink structure, the ledger rules, and the violet AI accent should identify the product even without color.
 
 ## 9. Brand identity
 
@@ -492,11 +523,13 @@ Brandora turns messy WhatsApp commerce into a clear operating record: products, 
 
 | Attribute | Expression |
 |---|---|
-| Trustworthy | Ink navy, stable layouts, no gimmicks. |
+| Trustworthy | Brand Ink, stable layouts, no gimmicks. |
 | Precise | Tabular numbers, aligned columns, 1 dp rules. |
-| Warm | Paper-like off-white, violet accents, rounded-but-not-pill shapes. |
-| Intelligent | Violet for AI, cyan for live signals, never as decoration. |
+| Warm | Paper-like off-white, Terracotta action accent, rounded-but-not-pill shapes. |
+| Intelligent | Violet for AI, the `live` tone for live signals, never as decoration. |
 | Merchant-first | Dense lists, quick actions, clear states. |
+
+Terracotta is the single primary action color. Violet is reserved for AI and assisted states; the `live` tone is reserved for live signals. Raw Cyan (`#38BDF8`) is retained for the existing logo. None of these is promoted to a general-purpose button, link, or selected state.
 
 ### 9.3 Logo and mark
 
@@ -529,14 +562,14 @@ The palette is built on three brand anchors and one neutral ink ramp:
 - **Brandora Ink** — warm near-black. Structure and high-contrast text.
 - **Brandora Terracotta** — the single action accent: primary buttons, links, selected states, and the Home gradient.
 - **Brandora Violet** — AI, insight, and assisted states. Used sparingly.
-- **Brandora Cyan** — live signal and data-viz spark. Fill/dot only; never body text on light.
+- **Brandora Cyan** — raw `#38BDF8` retained for the existing logo. Live signals and data-viz highlights use the separate `live` semantic tone (`#0E7490` light / `#67E8F9` dark). Fill/dot only; never body text on light.
 - **Paper** — warm off-white and tonal surfaces. Backgrounds and cards.
 
 Semantic colors (success, warning, danger, info) are **state colors**, not brand colors. They appear in badges, banners, charts, and small indicators only.
 
-The light theme is the reference. The dark theme is a tonal translation, not a different palette: the same terracotta hue becomes a light apricot for primary, violet becomes a light lavender, and surfaces become deep ink. Cyan stays a spark.
+The light theme is the reference. The dark theme is a tonal translation, not a different palette: the same terracotta hue becomes a light apricot for primary, violet becomes a light lavender, and surfaces become deep ink. The `live` tone stays a cyan spark.
 
-> **Palette revision (2026-12-01).** The action accent moved from indigo to terracotta. `Color.kt` is authoritative: `primary` `#C2410C`, `primaryContainer` `#FFEDD5`, `onPrimaryContainer` `#431407`, `inversePrimary` `#FDBA74`, and the Home gradient `#C2410C → #9A3412`. The scheme tables in §10.3–10.4 are the original proposal and are kept for the audit trail; the raw brand rows in §10.2 are current.
+> **Palette revision (2026-12-01; synchronized 2026-12-16).** The action accent moved from indigo to terracotta. `Color.kt` is authoritative: `primary` `#C2410C`, `primaryContainer` `#FFEDD5`, `onPrimaryContainer` `#431407`, `inversePrimary` `#FDBA74`, and the Home gradient `#C2410C → #9A3412`. The scheme tables in §10.3–§10.4 now mirror the implemented schemes; the navy/indigo values remain only in the historical audit in §3.
 
 ### 10.1.1 Color budget
 
@@ -544,7 +577,7 @@ Brandora is not a monochrome product. Color is allocated in four explicit tiers 
 
 | Tier | Where | Limit |
 |---|---|---|
-| **Brand surface** | Home header (gradient), Dashboard header (solid), auth top wash | One per screen. |
+| **Brand surface** | Home header (gradient), Dashboard header (solid), Import result header (solid) | One per screen. |
 | **Tonal containers** | KPI cards, summary blocks, attention rows, AI bubbles | At most three visible at once. |
 | **Semantic** | Status badges, banners, chart series, section dots | Only where the color carries meaning. |
 | **Ink** | Everything else: lists, forms, details, tables | Default. |
@@ -564,24 +597,27 @@ The rules that keep this from regressing into the current state:
 | `brand.terracotta` | `#C2410C` | Primary light, action accent |
 | `brand.terracottaDeep` | `#9A3412` | Home gradient end |
 | `brand.violet` | `#5B3BB5` | AI/assisted accent, tertiary light |
-| `brand.cyan` | `#38BDF8` | Logo spark, live dot, chart highlight |
+| `brand.cyan` | `#38BDF8` | Logo spark and raw cyan token; the `live` tone uses its own accessible values (§10.5) |
 | `brand.paper` | `#FAFAF9` | Light background |
 | `brand.white` | `#FFFFFF` | Light surface |
+| `brand.amber` | `#F59E0B` | Defined in `BrandPalette`; no verified UI usage yet |
+
+`Amber` is present in the palette object but has no call sites; it is not part of the active UI palette until a use is approved. `Cyan` is also unreferenced from Kotlin: the logo vectors use `#38BDF8`, while live indicators use the `live` tone (`#0E7490` light / `#67E8F9` dark).
 
 ### 10.3 Light scheme (Material 3 roles)
 
 | Role | Hex | Notes |
 |---|---|---|
-| `primary` | `#243B7A` | Primary buttons, links, selected nav |
-| `onPrimary` | `#FFFFFF` | 10.6:1 on primary |
-| `primaryContainer` | `#DCE4FF` | Selected nav indicator, tonal chips |
-| `onPrimaryContainer` | `#0B1B45` | |
-| `inversePrimary` | `#B4C5FF` | Snackbar action, inverse surfaces |
-| `secondary` | `#4C5C78` | Secondary actions, metadata |
+| `primary` | `#C2410C` | Terracotta; primary buttons, links, selected states |
+| `onPrimary` | `#FFFFFF` | Text/icons on primary |
+| `primaryContainer` | `#FFEDD5` | Selected indicators, tonal chips, KPI fills |
+| `onPrimaryContainer` | `#431407` | |
+| `inversePrimary` | `#FDBA74` | Snackbar action, inverse surfaces |
+| `secondary` | `#57534E` | Secondary actions, metadata |
 | `onSecondary` | `#FFFFFF` | |
-| `secondaryContainer` | `#DEE5F3` | Filter chips, tonal buttons |
-| `onSecondaryContainer` | `#101D33` | |
-| `tertiary` | `#5B3BB5` | AI, insights, assisted states |
+| `secondaryContainer` | `#EDEBEA` | Filter chips, tonal buttons |
+| `onSecondaryContainer` | `#1C1917` | |
+| `tertiary` | `#5B3BB5` | AI and assisted experiences only |
 | `onTertiary` | `#FFFFFF` | |
 | `tertiaryContainer` | `#E9DDFF` | AI message bubbles, AI badges |
 | `onTertiaryContainer` | `#250B52` | |
@@ -589,40 +625,42 @@ The rules that keep this from regressing into the current state:
 | `onError` | `#FFFFFF` | |
 | `errorContainer` | `#F9DEDC` | Error banners |
 | `onErrorContainer` | `#410E0B` | |
-| `background` | `#F7F8FC` | App background |
-| `onBackground` | `#101828` | |
+| `background` | `#FAFAF9` | Paper; app background |
+| `onBackground` | `#1C1917` | |
 | `surface` | `#FFFFFF` | Cards, sheets |
-| `onSurface` | `#101828` | |
-| `surfaceVariant` | `#E2E7F0` | Legacy; prefer container roles |
-| `onSurfaceVariant` | `#4A5568` | Secondary text, icons |
-| `surfaceDim` | `#DDE2EC` | Dimmed background |
-| `surfaceBright` | `#FCFCFF` | Highlighted surface |
+| `onSurface` | `#1C1917` | |
+| `surfaceVariant` | `#EDEBEA` | Legacy; prefer container roles |
+| `onSurfaceVariant` | `#57534E` | Secondary text, icons |
+| `surfaceDim` | `#DDD9D6` | Dimmed background |
+| `surfaceBright` | `#FDFCFB` | Highlighted surface |
 | `surfaceContainerLowest` | `#FFFFFF` | |
-| `surfaceContainerLow` | `#F8F9FD` | Inset panels, search |
-| `surfaceContainer` | `#F2F4FA` | Summary cards |
-| `surfaceContainerHigh` | `#ECF0F7` | Pressed rows, skeletons |
-| `surfaceContainerHighest` | `#E5EAF3` | Highest contrast container |
-| `outline` | `#6E7A90` | Input borders, icons |
-| `outlineVariant` | `#D6DCE7` | Dividers, card borders |
-| `inverseSurface` | `#1B2438` | Snackbars |
-| `inverseOnSurface` | `#F1F4FA` | |
+| `surfaceContainerLow` | `#FAF9F8` | Inset panels, search |
+| `surfaceContainer` | `#F5F3F1` | Summary cards |
+| `surfaceContainerHigh` | `#EFECE9` | Pressed rows, skeletons |
+| `surfaceContainerHighest` | `#E7E4E1` | Highest contrast container |
+| `outline` | `#78716C` | Input borders, icons |
+| `outlineVariant` | `#E7E5E4` | Dividers, card borders |
+| `inverseSurface` | `#292524` | Snackbars |
+| `inverseOnSurface` | `#F5F5F4` | |
 | `scrim` | `#000000` | Modal scrim |
-| `surfaceTint` | `#243B7A` | Set to transparent in components; flat surfaces |
+| `surfaceTint` | `transparent` | Flat surfaces; explicit container roles |
 
 ### 10.4 Dark scheme (Material 3 roles)
 
+The dark scheme is a tonal translation of the light scheme: warm ink surfaces and a lighter Terracotta primary.
+
 | Role | Hex | Notes |
 |---|---|---|
-| `primary` | `#B4C5FF` | Light periwinkle, not cyan |
-| `onPrimary` | `#12275A` | |
-| `primaryContainer` | `#2B4380` | |
-| `onPrimaryContainer` | `#DCE4FF` | |
-| `inversePrimary` | `#243B7A` | |
-| `secondary` | `#B9C6DC` | |
-| `onSecondary` | `#223047` | |
-| `secondaryContainer` | `#33445F` | |
-| `onSecondaryContainer` | `#DEE5F3` | |
-| `tertiary` | `#CFBDFF` | AI |
+| `primary` | `#FB923C` | Light Terracotta, not cyan |
+| `onPrimary` | `#4A1D05` | |
+| `primaryContainer` | `#9A3412` | |
+| `onPrimaryContainer` | `#FFEDD5` | |
+| `inversePrimary` | `#C2410C` | |
+| `secondary` | `#D6D3D1` | |
+| `onSecondary` | `#292524` | |
+| `secondaryContainer` | `#44403C` | |
+| `onSecondaryContainer` | `#EDEBEA` | |
+| `tertiary` | `#CFBDFF` | AI and assisted experiences only |
 | `onTertiary` | `#341E6B` | |
 | `tertiaryContainer` | `#4A2F8F` | |
 | `onTertiaryContainer` | `#E9DDFF` | |
@@ -630,39 +668,41 @@ The rules that keep this from regressing into the current state:
 | `onError` | `#690005` | |
 | `errorContainer` | `#93000A` | |
 | `onErrorContainer` | `#FFDAD6` | |
-| `background` | `#0A0F1E` | |
-| `onBackground` | `#E6EBF5` | |
-| `surface` | `#101728` | |
-| `onSurface` | `#E6EBF5` | |
-| `surfaceVariant` | `#1F2B45` | Legacy; prefer containers |
-| `onSurfaceVariant` | `#A9B4C8` | |
-| `surfaceDim` | `#0A0F1E` | |
-| `surfaceBright` | `#2A3448` | |
-| `surfaceContainerLowest` | `#070B16` | |
-| `surfaceContainerLow` | `#0D1424` | |
-| `surfaceContainer` | `#121A2C` | |
-| `surfaceContainerHigh` | `#182238` | |
-| `surfaceContainerHighest` | `#1F2B45` | |
-| `outline` | `#7C89A3` | |
-| `outlineVariant` | `#2A3650` | |
-| `inverseSurface` | `#E6EBF5` | |
-| `inverseOnSurface` | `#1B2438` | |
+| `background` | `#140F0C` | Brand Ink |
+| `onBackground` | `#F5F0EC` | |
+| `surface` | `#1A1411` | Warm dark surface |
+| `onSurface` | `#F5F0EC` | |
+| `surfaceVariant` | `#29221E` | Legacy; prefer containers |
+| `onSurfaceVariant` | `#A8A29E` | |
+| `surfaceDim` | `#140F0C` | |
+| `surfaceBright` | `#3A322D` | |
+| `surfaceContainerLowest` | `#0F0B09` | |
+| `surfaceContainerLow` | `#17120F` | |
+| `surfaceContainer` | `#1F1814` | |
+| `surfaceContainerHigh` | `#29221E` | |
+| `surfaceContainerHighest` | `#342B26` | |
+| `outline` | `#8A817B` | |
+| `outlineVariant` | `#3A322D` | |
+| `inverseSurface` | `#E7E2DE` | |
+| `inverseOnSurface` | `#292524` | |
 | `scrim` | `#000000` | |
-| `surfaceTint` | `#B4C5FF` | Set to transparent in components |
+| `surfaceTint` | `transparent` | Flat surfaces; explicit container roles |
 
 ### 10.5 Semantic tones (extended)
 
-Each tone has `content`, `container`, `onContainer`, and `border` roles. Components use the pair, never raw hex.
+Each tone has `content`, `container`, `onContainer`, and `border` roles. Components use the semantic roles, never raw hex.
 
-| Tone | Light content | Light container | Dark content | Dark container | Use |
-|---|---|---|---|---|---|
-| `success` | `#046B4E` | `#D3F5E6` | `#6EE7B7` | `#0B3B2E` | Completed, paid, delivered |
-| `warning` | `#8A4B00` | `#FFF1CC` | `#FFC46B` | `#3D2A00` | Pending approval, low stock, needs attention |
-| `danger` | `#B3261E` | `#F9DEDC` | `#FFB4AB` | `#4A1512` | Failed, rejected, destructive |
-| `info` | `#0B5CAD` | `#D9E9FF` | `#8FC5FF` | `#123B63` | In progress, opportunity, neutral informational |
-| `neutral` | `#4A5568` | `#ECF0F7` | `#A9B4C8` | `#1F2B45` | Inactive, cancelled, unknown, archived |
-| `ai` | `#5B3BB5` | `#E9DDFF` | `#CFBDFF` | `#33215F` | AI active, assisted, handoff context |
-| `live` | `#0E7490` | `#CFFAFE` | `#67E8F9` | `#0B3A44` | Live connection, syncing, real-time dot |
+| Tone | Light `content` | Light `container` | Light `onContainer` | Light `border` | Dark `content` | Dark `container` | Dark `onContainer` | Dark `border` | Use |
+|---|---|---|---|---|---|---|---|---|---|
+| `success` | `#046B4E` | `#D3F5E6` | `#046B4E` | `#046B4E` @ 24% | `#6EE7B7` | `#0B3B2E` | `#6EE7B7` | `#6EE7B7` @ 24% | Completed, paid, delivered |
+| `warning` | `#8A4B00` | `#FFF1CC` | `#8A4B00` | `#8A4B00` @ 24% | `#FFC46B` | `#3D2A00` | `#FFC46B` | `#FFC46B` @ 24% | Pending approval, low stock, handoff needs attention |
+| `danger` | `#B3261E` | `#F9DEDC` | `#B3261E` | `#B3261E` @ 24% | `#FFB4AB` | `#4A1512` | `#FFB4AB` | `#FFB4AB` @ 24% | Failed, rejected, destructive |
+| `info` | `#3B5B7A` | `#E3EAF1` | `#3B5B7A` | `#3B5B7A` @ 24% | `#A9C2DB` | `#22313F` | `#A9C2DB` | `#A9C2DB` @ 24% | In progress, opportunity, neutral informational |
+| `neutral` | `#57534E` | `#EDEBEA` | `#57534E` | `#57534E` @ 24% | `#A8A29E` | `#29221E` | `#A8A29E` | `#A8A29E` @ 24% | Inactive, cancelled, unknown, archived |
+| `ai` | `#5B3BB5` | `#E9DDFF` | `#5B3BB5` | `#5B3BB5` @ 24% | `#CFBDFF` | `#33215F` | `#CFBDFF` | `#CFBDFF` @ 24% | AI active, AI identity, assisted states |
+| `live` | `#0E7490` | `#CFFAFE` | `#0E7490` | `#0E7490` @ 24% | `#67E8F9` | `#0B3A44` | `#67E8F9` | `#67E8F9` @ 24% | Live connection, syncing, real-time dot |
+
+`StatusStyle` does not override `onContainer` or `border`, so `onContainer` equals `content` and `border` is the default `content.copy(alpha = 0.24f)`. The border cells show the base content hex carrying 24% alpha.
 
 **Important:** `live` is for a dot/indicator and chart highlight only. Never use cyan text on a light background.
 
@@ -680,7 +720,7 @@ Each tone has `content`, `container`, `onContainer`, and `border` roles. Compone
 | Low stock | `warning` | Needs restock. |
 | Out of stock | `danger` | Blocking. |
 | Conversation needs reply | `warning` | Attention, not failure. |
-| AI handed off | `ai` | Assisted state, not an error. |
+| AI handed off | `warning` | Merchant attention required; the AI identity itself remains `ai`. |
 | Wants to buy | `info` | Opportunity. |
 | AI active | `ai` | Assisted. |
 | Live/syncing | `live` | Real-time signal. |
@@ -688,19 +728,21 @@ Each tone has `content`, `container`, `onContainer`, and `border` roles. Compone
 | Import partial | `warning` | Completed with issues. |
 | Import failed | `danger` | |
 
+**AI and handoff:** AI identity and AI-active states use `ai`. A handoff that needs merchant attention uses `warning`; it is not an AI-active state.
+
 ### 10.7 Data visualization palette
 
 | Role | Light | Dark |
 |---|---|---|
-| Series 1 (primary) | `#243B7A` | `#B4C5FF` |
+| Series 1 (primary) | `#C2410C` | `#FB923C` |
 | Series 2 (violet) | `#5B3BB5` | `#CFBDFF` |
 | Series 3 (cyan) | `#0E7490` | `#67E8F9` |
-| Series 4 (neutral) | `#8A97AC` | `#7C89A3` |
-| Grid | `#D6DCE7` at 1 dp | `#2A3650` at 1 dp |
+| Series 4 (neutral) | `#78716C` | `#8A817B` |
+| Grid | `#E7E5E4` at 1 dp | `#3A322D` at 1 dp |
 | Positive | `#046B4E` | `#6EE7B7` |
 | Negative | `#B3261E` | `#FFB4AB` |
-| Tooltip surface | `#1B2438` | `#E6EBF5` |
-| Tooltip content | `#F1F4FA` | `#1B2438` |
+| Tooltip surface | `#292524` | `#E7E2DE` |
+| Tooltip content | `#F5F5F4` | `#292524` |
 
 Rules:
 
@@ -715,9 +757,10 @@ Rules:
 ### 10.8 Color rules
 
 - **One accent per screen.** Primary is for actions, selection, and the single brand header; if a screen has a primary button, do not also use primary for prices, icons, and badges.
+- **Violet and the `live` cyan tone are semantic, not accents.** Violet marks AI and assisted states. The `live` tone marks live signals and data-viz highlights; raw `BrandPalette.Cyan` is logo-only. Neither is a general-purpose button, link, or selected-state color.
 - **Color is never the only signal.** Every status has a text label and, where useful, a dot/icon.
 - **No raw hex in feature code.** All colors come from `MaterialTheme.colorScheme` or `BrandoraTheme.semantic`.
-- **No alpha-based text hierarchy.** Use `onSurface` / `onSurfaceVariant` roles; reserve alpha for disabled states and scrims.
+- **No arbitrary alpha-based text hierarchy.** Use `onSurface` / `onSurfaceVariant` roles. Reserve alpha for disabled states and scrims, except documented component-specific text alphas that pass contrast validation (for example, brand-header secondary text at 0.92).
 - **Gradient is a single surface, not a style.** Only the Home brand header uses the terracotta wash; Dashboard uses solid `primary`. No gradient on buttons, cards, charts, or text.
 - **Dark mode is not an inversion.** It is a tonal translation with the same hue family.
 
@@ -898,12 +941,14 @@ Three color treatments sit above the paper layer.
 
 | Property | Light | Dark |
 |---|---|---|
-| Fill | `primary` `#C2410C`, or the Home gradient below | `surfaceContainerHigh` |
+| Fill | Home: `#C2410C → #9A3412` gradient; Dashboard/import: solid `primary` `#C2410C` | Home: `#29201B → #3A2519` gradient; Dashboard/import: `surfaceContainerHigh` `#29221E` |
 | Content | `onPrimary` | `onSurface` |
 | Shape | 24 dp bottom corners | 24 dp bottom corners |
 | Extent | 120–180 dp tall; status bar inset included | same |
-| Allowed on | Home, Dashboard, Import result. Auth and splash use a tint, not a fill. | same |
+| Allowed on | Home, Dashboard, Import result. Auth uses `AuthBrandHeader` on `background`; Splash uses the window background resource. | same |
 | Forbidden on | Lists, details, forms, chat, settings | same |
+
+Home is the only screen with the gradient; Dashboard and the import result use the solid fill.
 
 **Home hero gradient (the only gradient in the product)**
 
@@ -946,7 +991,7 @@ Three color treatments sit above the paper layer.
 | Component | Replaces |
 |---|---|
 | `BrandoraBottomBar` / `BrandoraNavRail` | `AppBottomBar` |
-| `BrandoraBrandHeader` | Filled navy headers on Home/Dashboard/auth |
+| `BrandoraBrandHeader` | Filled navy brand headers (pre-revision) |
 | `BrandoraTopBar` | `TopAppBar` |
 | `BrandoraScreenHeader` | Plain large titles |
 | `BrandoraSectionHeader` | `SectionHeader`, `SectionTitle` |
@@ -992,12 +1037,13 @@ There are exactly four header components. A screen picks one; it never composes 
 
 **`BrandoraBrandHeader` (Home, Dashboard, Import result)**
 
-- Fill: `primary` or the Home gradient (§14.2). 24 dp bottom corners.
+- Fill: solid `primary` in light and `surfaceContainerHigh` in dark, or the Home gradient (§14.2). 24 dp bottom corners.
 - Height: 120 dp (compact) / 180 dp (Home with summary) plus status bar inset.
-- Eyebrow: `eyebrow` at `onPrimary` 70% (“Monday, 28 November”).
-- Title: `headlineMedium`, `onPrimary`.
-- Supporting line: `bodyMedium`, `onPrimary` at 80%.
-- Trailing actions: icon buttons, 48 dp, `onPrimary`; optional attention dot (`warning` tone with a 2 dp `onPrimary` ring for separation on the fill).
+- Content role: `onPrimary` in light, `onSurface` in dark.
+- Eyebrow: `eyebrow` at 0.92 alpha of the content role (“Monday, 28 November”).
+- Title: `headlineMedium` at the full content role.
+- Supporting line: `bodyMedium` at 0.92 alpha of the content role.
+- Trailing actions: icon buttons, 48 dp, content role; optional attention dot (`warning` tone).
 - Content padding: 20 dp horizontal, 16 dp bottom.
 - No elevation, no shadow; the corner radius is the only shape cue.
 
@@ -1269,7 +1315,8 @@ This gives the merchant a stable mental model: **Home → Orders / Products / Da
 | Modal/sheet | Drag handle + `titleLarge` |
 | Import step | `BrandoraProcessHeader` (back, step, title, segmented progress) |
 | Import result | `BrandoraBrandHeader` (compact, success or partial tone) |
-| Auth | Centered gradient logo on `background`; optional 8% primary tint at the top |
+| Auth | Centered `AuthBrandHeader` logo on `background`; no brand-header fill |
+| Splash | Window background resource; no `BrandoraBrandHeader` |
 | Onboarding | `BrandoraScreenHeader` or process header; no back if it is the first step |
 
 Rules:
@@ -1545,7 +1592,7 @@ Proposed theme API:
 BrandoraTheme
 ├── MaterialTheme.colorScheme        // M3 roles (light/dark)
 ├── BrandoraTheme.semantic           // success, warning, danger, info, neutral, ai, live
-├── BrandoraTheme.brand              // ink, terracotta, violet, cyan, paper (raw, for logo/charts)
+├── BrandoraTheme.brand              // ink, terracotta, violet, cyan, paper (raw; cyan is logo-only)
 ├── BrandoraTheme.spacing            // 0..80 dp scale
 ├── BrandoraTheme.shapes             // none..full
 ├── MaterialTheme.typography         // M3 scale
@@ -1570,7 +1617,7 @@ Rules:
 - `Shape.kt` and `Spacing.kt` added; `Type.kt` replaced with the full scale plus `eyebrow`, `meta`, `moneyXL/L/M/S`, `code` (tabular figures).
 - `Theme.kt` now passes `typography` and `shapes`, and exposes `BrandoraTheme.semantic`, `.type`, `.shapes`, `.spacing`, `.brand`.
 - Manrope 600/700, Inter 400–700, and Noto Sans Arabic 400–700 bundled as static instances (~1.1 MB); Arabic switches family and gains ~10% line height.
-- `values-night/`, `values-v31/`, `values-night-v31/` themes added with a branded splash; template colors removed.
+- `values-night/`, `values-v31/`, `values-night-v31/` themes added with a branded splash; template colors removed except `brandora_window_background`, which originally carried legacy `#F7F8FC` / `#0A0F1E` values (now synchronized with Paper/Ink).
 - `assembleDebug` and unit tests pass.
 
 All 27 legacy `MaterialTheme.extended` reads were migrated to `BrandoraTheme.semantic` in Phase 1; the old accessor remains only as a `@Deprecated` alias so nothing silently regresses.
@@ -1670,9 +1717,9 @@ Remaining:
 
 A screen is “design-system compliant” when:
 
-- It uses exactly one header from `BrandoraBrandHeader`, `BrandoraScreenHeader`, `BrandoraTopBar`, `BrandoraProcessHeader`; the brand header appears only on Home, Dashboard, Auth, Splash, or Import result.
+- It uses exactly one header from `BrandoraBrandHeader`, `BrandoraScreenHeader`, `BrandoraTopBar`, `BrandoraProcessHeader`; `BrandoraBrandHeader` appears only on Home, Dashboard, or Import result. Auth uses `AuthBrandHeader` on `background`; Splash uses the window background resource.
 - No more than three tinted surfaces are visible at once, and no data figure is rendered in `primary`.
-- All colors come from theme roles; no raw hex or alpha text.
+- All colors come from theme roles; no raw hex. Arbitrary alpha-based text hierarchy is prohibited; documented component-specific alpha values that pass contrast validation are allowed (for example, brand-header secondary text at 0.92).
 - All spacing uses the 4/8 dp scale; no 10/14/20 dp one-offs (except documented content widths).
 - All shapes use the shape scale; no literal `RoundedCornerShape`.
 - All text uses a type token; no `FontWeight` overrides at call sites.
@@ -1701,8 +1748,24 @@ A screen is “design-system compliant” when:
 | Header model | Four components: `BrandoraBrandHeader`, `BrandoraScreenHeader`, `BrandoraTopBar`, `BrandoraProcessHeader`. Exactly one per screen. |
 | Window insets | The screen root owns them. `BrandoraBrandHeader` is the only header that consumes the status bar (it paints full-bleed); all other headers consume none. Secondary screens add `navigationBarsPadding()`; forms add `imePadding()`. |
 | Gradient | Home brand header only (two stops, terracotta → deep terracotta). Dashboard uses solid `primary`. Never on components, buttons, cards, or charts. |
-| Palette | The action accent is terracotta `#C2410C`; raw tokens are `Terracotta` / `TerracottaDeep`. Violet stays AI-only; cyan stays live-only. |
+| Palette | The action accent is terracotta `#C2410C` (revised 2026-12-01; confirmed 2026-12-16 — see §26.1.1); raw tokens are `Terracotta` / `TerracottaDeep`. Violet stays AI-only; the `live` tone stays live-only; raw cyan is retained for the logo. |
 | Color budget | Max one brand surface and three tinted containers per screen; figures never rendered in `primary`. |
+
+### 26.1.1 Palette decision (2026-12-16)
+
+The palette is synchronized with `Color.kt`, which is the source of truth:
+
+| Token | Value | Role |
+|---|---|---|
+| Primary action | `#C2410C` | Terracotta; buttons, links, selected states |
+| Primary container | `#FFEDD5` | Tonal surfaces and selected indicators |
+| Dark primary | `#FB923C` | Lighter Terracotta for dark theme |
+| Brand Ink | `#140F0C` | Dark background and high-contrast ink |
+| Home gradient | `#C2410C → #9A3412` | Home brand header only; Dashboard stays solid |
+| Violet | `#5B3BB5` | Reserved for AI and assisted experiences |
+| Cyan (raw brand token) | `#38BDF8` | Retained for the existing logo; live indicators and chart highlights use the semantic `live` tone (`#0E7490` light / `#67E8F9` dark) |
+
+Semantic tones remain application states, not brand actions. Navy and indigo are no longer part of the active palette.
 
 ### 26.2 Findings from the codebase
 
@@ -1731,7 +1794,7 @@ A screen is “design-system compliant” when:
 2. **Customer notes:** add `notes` to `CustomerDto` plus `PATCH .../customers/{id}`, or accept local-only notes for v1?
 3. **Business currency:** ~~add `currency` to the business profile so totals can be labeled?~~ **Partially resolved:** the dashboard endpoint returns a currency; a business-profile field is still needed for non-dashboard surfaces.
 4. **Low-stock threshold:** is a per-variant threshold planned? Until then only “out of stock” can be shown.
-5. ~~**Dark brand header:** solid `primaryContainer` or the deep terracotta wash from §14.2?~~ **Resolved:** dark uses solid `surfaceContainerHigh` with `onSurface` content.
+5. ~~**Dark brand header:** solid `primaryContainer` or the deep terracotta wash from §14.2?~~ **Resolved:** Dashboard and Import result use solid `surfaceContainerHigh` with `onSurface` content; Home keeps its dark two-stop gradient (`#29201B → #3A2519`) per §14.2.
 6. **List search:** add a `q` parameter to the orders, products, customers, and conversations endpoints, or accept search over loaded pages only? The design assumes real search on every list.
 
 ---
@@ -1769,7 +1832,7 @@ A screen is “design-system compliant” when:
 | Low stock | warning |
 | Out of stock | danger |
 | Needs reply | warning |
-| AI handoff | ai |
+| AI handoff | warning |
 | Wants to buy | info |
 | AI active | ai |
 | Live/syncing | live |
@@ -1778,32 +1841,34 @@ A screen is “design-system compliant” when:
 
 | Current | New |
 |---|---|
-| `NavyPrimary #1E3A8A` | `primary #243B7A` (light) |
-| `CyanPrimary #38BDF8` (dark primary) | `primary #B4C5FF` (dark); cyan becomes `live` only |
+| `NavyPrimary #1E3A8A` | `primary #C2410C` (light) |
+| `CyanPrimary #38BDF8` (dark primary) | `primary #FB923C` (dark); cyan retained for the logo, live indicators use the `live` tone |
 | `VioletTertiary #5B21B6` | `tertiary #5B3BB5`; AI tone `#5B3BB5` / `#CFBDFF` |
-| `LightBackground #F4F6FB` | `background #F7F8FC` |
-| `DarkBackground #0A1224` | `background #0A0F1E` |
-| `StatusLight.InProgressContent = Info` | `info` (blue), not violet |
+| `LightBackground #F4F6FB` | `background #FAFAF9` |
+| `DarkBackground #0A1224` | `background #140F0C` |
+| `StatusLight.InProgressContent = Info` | `info` (slate-blue), not violet |
 | `StatusLight.RejectedContent = Error` | `danger` |
 | `cancelled = danger` | `cancelled = neutral` |
 | `inactive = danger` | `inactive = neutral` |
-| `handoff = errorContainer` | `handoff = ai` or `warning` |
+| `handoff = errorContainer` | `handoff = warning`; AI identity/active = `ai` |
 | `price = primary` | `money = onSurface` |
 | `StatusBadge` pill vs `OrderStatusChip` 8 dp | one pill badge |
 | `Button` 52 dp / 16 dp shape | 48 dp / 12 dp |
 | `TopAppBar` only on Products | `BrandoraTopBar` on all details |
-| Filled navy headers on every screen | `BrandoraBrandHeader` on Home/Dashboard/auth only; paper headers elsewhere |
+| Filled navy headers on every screen | `BrandoraBrandHeader` on Home/Dashboard/Import result only; paper headers elsewhere, auth uses its centered logo lockup |
 | `LocalBottomBarVisible` | graph-derived visibility (deferred: products detail is still compose state) |
 | `BrandoraTheme.extended` + `MaterialTheme.extended` | one `BrandoraTheme.semantic` |
 
-# Appendix C — File impact map (for later implementation)
+# Appendix C — Historical implementation plan
+
+This table records the original file-impact plan. Most rows shipped in Phases 0–3A; current status and remaining work are tracked in §24. It is not a pending checklist. All original file-impact items are now complete.
 
 | File | Change |
 |---|---|
 | `core/ui/theme/Color.kt` | Replace palette with light/dark schemes + semantic tones. |
 | `core/ui/theme/Theme.kt` | Wire typography/shapes; remove duplicate extended model; set `surfaceTint` transparent. |
 | `core/ui/theme/Type.kt` | Replace with full `BrandoraType` scale. |
-| `core/ui/theme/StatusStyle.kt` | Replace with `SemanticTone` model; delete aliases. |
+| `core/ui/theme/StatusStyle.kt` | Shipped as `ExtendedColors`; deprecated legacy aliases retained (`MaterialTheme.extended` unused). |
 | `core/ui/theme/Shape.kt` | New shape scale. |
 | `core/ui/theme/Spacing.kt` | New spacing scale. |
 | `AppBottomBar.kt` | New 4-tab bar (Home, Orders, Products, Dashboard) + rail; remove global visibility state. |
@@ -1818,8 +1883,8 @@ A screen is “design-system compliant” when:
 | `feature/auth/...` | Apply form rhythm, button spec, logo sizing. |
 | `feature/business/...` | Add scroll/IME; apply form components. |
 | `feature/workinghours/...` | Apply top bar, day rows, sticky save. |
-| `res/values/themes.xml` | Add night theme + splash. |
-| `res/values/colors.xml` | Remove template colors. |
+| `res/values/themes.xml` | Add night theme + splash. (Shipped; splash background still resolves to `brandora_window_background`.) |
+| `res/values/colors.xml`, `res/values-night/colors.xml` | Shipped: `brandora_window_background` now matches Paper (`#FAFAF9`) and Ink (`#140F0C`); see §3.6. |
 | `res/font/` | Add Manrope, Inter, Noto Sans Arabic (approved). |
 
 ---

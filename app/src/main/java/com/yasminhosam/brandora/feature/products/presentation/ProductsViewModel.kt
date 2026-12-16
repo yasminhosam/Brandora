@@ -44,6 +44,12 @@ sealed interface ProductsEvent : UiEvent {
     /** Refresh the current screen, then re-run the event that last failed. */
     data object Retry : ProductsEvent
 
+    /** Clear any selected product before the create-product destination opens. */
+    data object NewProduct : ProductsEvent
+
+    /** Clear selection and reload the browse list (returning to the browse destination). */
+    data object BrowseRefresh : ProductsEvent
+
     data class Open(val id: String) : ProductsEvent
 
     data class Save(val id: String?, val draft: ProductDraft) : ProductsEvent
@@ -150,6 +156,7 @@ constructor(
                 copy(
                     selected = p,
                     pendingImageIds = if (selected?.id == p.id) pendingImageIds else emptySet(),
+                    cleanupPending = if (selected?.id == p.id) cleanupPending else false,
                     historyVariant = if (keepInventory) historyVariant else null,
                     movements = if (keepInventory) movements else emptyList(),
                     movementPage = if (keepInventory) movementPage else PageInfo(),
@@ -227,9 +234,31 @@ constructor(
                 }
                 return
             }
+            ProductsEvent.NewProduct -> {
+                if (!uiState.value.busy) clearSelection()
+                return
+            }
+            ProductsEvent.BrowseRefresh -> {
+                if (!uiState.value.busy) clearSelection()
+            }
             else -> Unit
         }
         run(event) { b -> dispatch(b, event) }
+    }
+
+    private fun clearSelection() {
+        failedEvent = null
+        setState {
+            copy(
+                selected = null,
+                historyVariant = null,
+                movements = emptyList(),
+                movementPage = PageInfo(),
+                pendingImageIds = emptySet(),
+                cleanupPending = false,
+                error = null,
+            )
+        }
     }
 
     private suspend fun dispatch(b: String, event: ProductsEvent) {
@@ -238,6 +267,7 @@ constructor(
                 val p = uiState.value.selected
                 if (p == null) refreshList(b) else refreshProduct(b, p.id)
             }
+            ProductsEvent.BrowseRefresh -> refreshList(b)
             is ProductsEvent.Filter ->
                 refreshList(
                     b,
@@ -406,7 +436,8 @@ constructor(
                     }
             }
             ProductsEvent.Back,
-            ProductsEvent.Retry -> Unit
+            ProductsEvent.Retry,
+            ProductsEvent.NewProduct -> Unit
         }
     }
 }

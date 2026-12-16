@@ -217,8 +217,10 @@
     <string name="pm_import">Excel import</string>
     <string name="pm_add">Add product</string>
     <string name="pm_back">Back to products</string>
-    <string name="pm_empty">No products yet. Add one manually or import Excel, then add its images.</string>
-    <string name="pm_empty_category">No products in this category yet. Clear the filter to see all products.</string>
+    <string name="pm_empty_title">No products yet</string>
+    <string name="pm_empty">Add one manually or import Excel, then add its images.</string>
+    <string name="pm_empty_category_title">No products in this category</string>
+    <string name="pm_empty_category">Clear the filter to see all products.</string>
     <string name="pm_filter_all">All</string>
     <string name="pm_manage_categories">Manage categories</string>
     <string name="pm_add_manually">Add manually</string>
@@ -237,6 +239,9 @@
     <string name="pm_more">Load more</string>
     <string name="pm_external_value">Import code: %1$s</string>
     <string name="pm_base_value">Base price: %1$s</string>
+    <string name="pm_base_price_label">Base price</string>
+    <string name="pm_effective_price_label">Effective price</string>
+    <string name="pm_available_quantity">Available quantity</string>
     <string name="pm_edit">Edit</string>
     <string name="pm_deactivate">Deactivate</string>
     <string name="pm_activate">Reactivate</string>

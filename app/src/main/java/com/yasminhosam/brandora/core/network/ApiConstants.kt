@@ -84,6 +84,8 @@ object ApiParams {
     const val CONVERSATION_ID="conversationId"
     const val CUSTOMER_ID="customerId"
     const val PATH_ORDER_ID="orderId"
+    const val PATH_PRODUCT_ID = "productId"
+    const val PATH_VARIANT_ID = "variantId"
     const val PATH_MESSAGE_ID="messageId"
     const val PATH_FAQ_ID="faqId"
     const val QUERY_STATUS = "status"

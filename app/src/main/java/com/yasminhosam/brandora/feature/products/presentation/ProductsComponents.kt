@@ -2,44 +2,52 @@ package com.yasminhosam.brandora.feature.products.presentation
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.yasminhosam.brandora.R
 import com.yasminhosam.brandora.core.network.ApiErrorType
 import com.yasminhosam.brandora.core.network.ApiResult
+import com.yasminhosam.brandora.core.ui.components.BrandoraBanner
+import com.yasminhosam.brandora.core.ui.components.BrandoraDialog
+import com.yasminhosam.brandora.core.ui.components.BrandoraErrorBanner
+import com.yasminhosam.brandora.core.ui.components.BrandoraStatusBadge
+import com.yasminhosam.brandora.core.ui.components.BrandoraTextButton
+import com.yasminhosam.brandora.core.ui.components.BrandoraTextField
+import com.yasminhosam.brandora.core.ui.theme.BrandoraSpacing
 import com.yasminhosam.brandora.core.ui.theme.BrandoraTheme
-import com.yasminhosam.brandora.core.ui.theme.StatusStyle
 import com.yasminhosam.brandora.feature.products.domain.model.Product
 import com.yasminhosam.brandora.feature.products.domain.model.Variant
 
 /** Error banner + cleanup warning shared by every products screen. */
 @Composable
-internal fun ProductError(state: ProductsState, onRetry: () -> Unit) {
+internal fun ProductError(
+    state: ProductsState,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val error = state.error
     // Hold the last error so the banner can animate out after the state clears it.
     var shownError by remember { mutableStateOf(error) }
@@ -48,202 +56,80 @@ internal fun ProductError(state: ProductsState, onRetry: () -> Unit) {
         visible = error != null,
         enter = expandVertically() + fadeIn(),
         exit = shrinkVertically() + fadeOut(),
+        modifier = modifier,
     ) {
-        val displayed = shownError ?: error ?: return@AnimatedVisibility
-        ErrorBanner(
-            message = stringResource(ProductsErrorMapper.messageRes(displayed)),
-            container = MaterialTheme.colorScheme.errorContainer,
-            content = MaterialTheme.colorScheme.onErrorContainer,
-            retryEnabled = !state.busy,
-            onRetry = if (ProductsErrorMapper.isRetryable(displayed)) onRetry else null,
-        )
+        val displayed = shownError
+        if (displayed != null) {
+            BrandoraErrorBanner(
+                message = stringResource(ProductsErrorMapper.messageRes(displayed)),
+                onRetry =
+                    if (ProductsErrorMapper.isRetryable(displayed) && !state.busy) onRetry
+                    else null,
+            )
+        }
     }
     AnimatedVisibility(
         visible = state.cleanupPending,
         enter = expandVertically() + fadeIn(),
         exit = shrinkVertically() + fadeOut(),
+        modifier = modifier,
     ) {
-        ErrorBanner(
+        BrandoraBanner(
             message = stringResource(R.string.pm_cleanup_pending),
-            container = BrandoraTheme.semantic.warning.container,
-            content = BrandoraTheme.semantic.warning.content,
-            retryEnabled = false,
-            onRetry = null,
+            tone = BrandoraTheme.semantic.warning,
         )
     }
-}
-
-/**
- * Text-only banner: the bundled icon set has no warning glyph, so the container colour carries
- * the severity and the text stays the app's normal type.
- */
-@Composable
-private fun ErrorBanner(
-    message: String,
-    container: Color,
-    content: Color,
-    retryEnabled: Boolean,
-    onRetry: (() -> Unit)?,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier.fillMaxWidth()
-                .background(container, RoundedCornerShape(12.dp))
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = content,
-            modifier = Modifier.weight(1f),
-        )
-        if (onRetry != null)
-            TextButton(
-                onClick = onRetry,
-                enabled = retryEnabled,
-                colors = ButtonDefaults.textButtonColors(contentColor = content),
-            ) {
-                Text(stringResource(R.string.action_retry))
-            }
-    }
-}
-
-/** Colored status pill built from the app's extended palette (light and dark aware). */
-@Composable
-internal fun StatusBadge(text: String, style: StatusStyle, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = style.content,
-        maxLines = 1,
-        modifier =
-            modifier
-                .background(style.container, RoundedCornerShape(percent = 50))
-                .padding(horizontal = 10.dp, vertical = 3.dp),
-    )
 }
 
 /** Product sale state as a badge; renders nothing while the product is sellable. */
 @Composable
 internal fun ProductStatusBadge(product: Product, modifier: Modifier = Modifier) {
-    val ext = BrandoraTheme.semantic
+    val semantic = BrandoraTheme.semantic
     when {
-        !product.isActive -> StatusBadge(stringResource(R.string.pm_inactive), ext.neutral, modifier)
+        !product.isActive ->
+            BrandoraStatusBadge(
+                text = stringResource(R.string.pm_inactive),
+                tone = semantic.neutral,
+                modifier = modifier,
+            )
         !product.isSellable ->
-            StatusBadge(stringResource(R.string.pm_not_sellable), ext.warning, modifier)
+            BrandoraStatusBadge(
+                text = stringResource(R.string.pm_not_sellable),
+                tone = semantic.warning,
+                modifier = modifier,
+            )
     }
 }
 
 /** Inactive variants are a lifecycle state, so they read as a neutral pill, not an error. */
 @Composable
 internal fun VariantStatusBadge(variant: Variant, modifier: Modifier = Modifier) {
-    if (!variant.isActive)
-        StatusBadge(stringResource(R.string.pm_inactive), BrandoraTheme.semantic.neutral, modifier)
+    if (!variant.isActive) {
+        BrandoraStatusBadge(
+            text = stringResource(R.string.pm_inactive),
+            tone = BrandoraTheme.semantic.neutral,
+            modifier = modifier,
+        )
+    }
 }
 
 /** Out-of-stock quantities read red; anything else keeps the default text color. */
 @Composable
 internal fun stockColor(variant: Variant): Color =
-    if (variant.trackInventory && (variant.stockQuantity ?: 0) == 0)
+    if (variant.trackInventory && (variant.stockQuantity ?: 0) == 0) {
         BrandoraTheme.semantic.danger.content
-    else Color.Unspecified
-
-/** Titled section with the feature's rhythm: 16dp card gap + 8dp = 24dp. */
-@Composable
-internal fun SectionHeader(@StringRes title: Int, modifier: Modifier = Modifier) {
-    Text(
-        stringResource(title),
-        style = MaterialTheme.typography.titleLarge,
-        modifier = modifier.padding(top = 8.dp),
-    )
-}
-
-/** Centered empty placeholder that fills the space under the app bar. */
-@Composable
-internal fun EmptyState(
-    @StringRes text: Int,
-    modifier: Modifier = Modifier,
-    icon: ImageVector? = null,
-) {
-    Box(
-        modifier.fillMaxWidth().heightIn(min = 360.dp).padding(24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (icon != null)
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = MaterialTheme.colorScheme.outline,
-                )
-            Text(
-                stringResource(text),
-                style = MaterialTheme.typography.bodyLarge,
-                color = BrandoraTheme.semantic.textMuted,
-                textAlign = TextAlign.Center,
-            )
-        }
+    } else {
+        MaterialTheme.colorScheme.onSurface
     }
-}
 
-/** Sweeping gradient shared by the browse loading skeletons (theme-aware, light and dark). */
-@Composable
-internal fun rememberShimmerBrush(): Brush {
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val progress by
-        transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1_200, easing = LinearEasing)),
-            label = "shimmer-progress",
-        )
-    val base = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
-    val highlight = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
-    val shift = 3_000f * progress
-    return Brush.linearGradient(
-        colors = listOf(base, highlight, base),
-        start = Offset(-1_500f + shift, 0f),
-        end = Offset(500f + shift, 0f),
-    )
-}
-
-/** Loading placeholder shaped like a browse card (image slot, name, price and badge rows). */
-@Composable
-internal fun ProductCardSkeleton(modifier: Modifier = Modifier) {
-    val brush = rememberShimmerBrush()
-    Card(modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(
-                Modifier.size(84.dp).background(brush, RoundedCornerShape(12.dp)),
-            )
-            Column(
-                Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Box(
-                    Modifier.fillMaxWidth(0.7f)
-                        .height(16.dp)
-                        .background(brush, RoundedCornerShape(4.dp))
-                )
-                Box(
-                    Modifier.fillMaxWidth(0.4f)
-                        .height(16.dp)
-                        .background(brush, RoundedCornerShape(4.dp))
-                )
-                Box(Modifier.width(56.dp).height(16.dp).background(brush, RoundedCornerShape(8.dp)))
-            }
-        }
+/** Confirm dialogs carry their own message; the button follows from it. */
+@StringRes
+internal fun confirmLabel(@StringRes message: Int): Int =
+    when (message) {
+        R.string.pm_confirm_deactivate -> R.string.pm_deactivate
+        R.string.pm_confirm_reactivate -> R.string.pm_activate
+        else -> R.string.pm_delete
     }
-}
 
 /** Absolute-quantity dialog used by the variant inventory screen. */
 @Composable
@@ -256,47 +142,54 @@ internal fun StockDialog(
     var tracked by rememberSaveable { mutableStateOf(variant.trackInventory) }
     var quantity by rememberSaveable { mutableStateOf(variant.stockQuantity?.toString().orEmpty()) }
     var invalid by rememberSaveable { mutableStateOf(false) }
-    AlertDialog(
+    BrandoraDialog(
+        title = stringResource(R.string.pm_stock),
         onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.pm_stock)) },
         text = {
-            Column {
-                Row {
-                    Checkbox(tracked, { tracked = it }, enabled = !busy)
-                    Text(stringResource(R.string.pm_tracking))
+            Column(verticalArrangement = Arrangement.spacedBy(BrandoraSpacing.space3)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = tracked, onCheckedChange = { tracked = it }, enabled = !busy)
+                    Text(
+                        stringResource(R.string.pm_tracking),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                 }
                 Field(
-                    quantity,
-                    { quantity = it },
-                    R.string.pm_quantity,
+                    value = quantity,
+                    change = { quantity = it },
+                    label = R.string.pm_quantity,
                     enabled = !busy && tracked,
                     keyboard = KeyboardType.Number,
+                    error = if (invalid) R.string.pm_quantity_invalid else null,
                 )
-                Text(stringResource(R.string.pm_absolute_quantity))
-                if (invalid)
-                    Text(
-                        stringResource(R.string.pm_quantity_invalid),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                Text(
+                    stringResource(R.string.pm_absolute_quantity),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
         confirmButton = {
-            TextButton(
-                {
+            BrandoraTextButton(
+                text = stringResource(R.string.pm_save),
+                onClick = {
                     val n = quantity.toIntOrNull()
                     invalid = tracked && (n == null || n < 0)
                     if (!invalid) onSave(if (tracked) n else null)
                 },
                 enabled = !busy,
-            ) {
-                Text(stringResource(R.string.pm_save))
-            }
+            )
         },
-        dismissButton = { TextButton(onCancel) { Text(stringResource(R.string.pm_cancel)) } },
+        dismissButton = {
+            BrandoraTextButton(
+                text = stringResource(R.string.pm_cancel),
+                onClick = onCancel,
+            )
+        },
     )
 }
 
-/** Shared single-line labeled text field; full-width unless the caller overrides [modifier]. */
+/** Shared labeled text field; full-width unless the caller overrides [modifier]. */
 @Composable
 internal fun Field(
     value: String,
@@ -306,20 +199,20 @@ internal fun Field(
     enabled: Boolean = true,
     keyboard: KeyboardType = KeyboardType.Text,
     @StringRes error: Int? = null,
+    singleLine: Boolean = true,
+    minLines: Int = 1,
 ) {
-    OutlinedTextField(
-        value,
-        change,
-        label = { Text(stringResource(label)) },
+    BrandoraTextField(
+        value = value,
+        onValueChange = change,
+        label = stringResource(label),
+        modifier = modifier,
         enabled = enabled,
         isError = error != null,
-        supportingText =
-            if (error != null) {
-                { Text(stringResource(error)) }
-            } else null,
-        singleLine = true,
+        supportingText = error?.let { stringResource(it) },
+        singleLine = singleLine,
+        minLines = minLines,
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-        modifier = modifier.fillMaxWidth(),
     )
 }
 
@@ -327,7 +220,7 @@ internal fun Field(
 @Composable
 private fun ProductErrorPreview() {
     BrandoraTheme {
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(BrandoraSpacing.phoneGutter)) {
             ProductError(
                 state =
                     ProductsState(

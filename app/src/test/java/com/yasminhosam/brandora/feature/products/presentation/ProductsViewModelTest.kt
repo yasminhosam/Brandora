@@ -479,4 +479,40 @@ class ProductsViewModelTest {
                 f.calls.filter { it.startsWith("adjust") },
             )
         }
+
+    @Test
+    fun `new product clears graph detail state before the create destination opens`() =
+        runTest(scheduler) {
+            val f = Fake()
+            val v = vm(f, Business("b"))
+            v.onEvent(ProductsEvent.Open("p1"))
+            v.onEvent(ProductsEvent.History("v1"))
+            assertEquals("p1", v.uiState.value.selected?.id)
+            assertEquals("v1", v.uiState.value.historyVariant)
+
+            v.onEvent(ProductsEvent.NewProduct)
+            assertNull(v.uiState.value.selected)
+            assertNull(v.uiState.value.historyVariant)
+            assertTrue(v.uiState.value.movements.isEmpty())
+            assertTrue(v.uiState.value.pendingImageIds.isEmpty())
+            assertNull(v.uiState.value.error)
+        }
+
+    @Test
+    fun `browse refresh clears detail state but keeps the category filter`() =
+        runTest(scheduler) {
+            val f = Fake()
+            val v = vm(f, Business("b"))
+            v.onEvent(ProductsEvent.Filter("c1"))
+            v.onEvent(ProductsEvent.Open("p1"))
+            v.onEvent(ProductsEvent.History("v1"))
+            val listCalls = f.calls.count { it == "list:b:0" }
+
+            v.onEvent(ProductsEvent.BrowseRefresh)
+            assertEquals(CategoryFilter.Category("c1"), v.uiState.value.filter)
+            assertNull(v.uiState.value.selected)
+            assertNull(v.uiState.value.historyVariant)
+            assertTrue(v.uiState.value.movements.isEmpty())
+            assertEquals(listCalls + 1, f.calls.count { it == "list:b:0" })
+        }
 }

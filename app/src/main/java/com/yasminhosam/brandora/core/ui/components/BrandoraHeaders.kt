@@ -171,10 +171,11 @@ fun BrandoraIconAction(
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     badge: Boolean = false,
 ) {
     Box(modifier.size(BrandoraSpacing.touchTarget)) {
-        IconButton(onClick = onClick) {
+        IconButton(onClick = onClick, enabled = enabled) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,

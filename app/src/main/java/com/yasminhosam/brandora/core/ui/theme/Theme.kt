@@ -11,6 +11,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 
 internal val LocalBrandoraType = staticCompositionLocalOf { brandoraTypeTokens() }
+internal val LocalBrandoraDarkTheme = staticCompositionLocalOf { false }
 
 /**
  * Brandora app theme.
@@ -52,6 +53,7 @@ fun BrandoraTheme(
     CompositionLocalProvider(
         LocalExtendedColors provides extendedColors,
         LocalBrandoraType provides typeTokens,
+        LocalBrandoraDarkTheme provides darkTheme,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
@@ -89,4 +91,8 @@ object BrandoraTheme {
     val shapes: BrandoraShapes get() = BrandoraShapes
     val spacing: BrandoraSpacing get() = BrandoraSpacing
     val brand: BrandPalette get() = BrandPalette
+    val isDark: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalBrandoraDarkTheme.current
 }

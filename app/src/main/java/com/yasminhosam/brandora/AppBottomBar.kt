@@ -6,10 +6,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination
@@ -46,17 +43,6 @@ private val topLevelRoutes = setOf(
 /** The bar is visible only when the current screen is one of the top-level tab list roots. */
 fun NavDestination?.isTopLevel(): Boolean =
     this?.route in topLevelRoutes
-
-private val DefaultBottomBarVisible = mutableStateOf(true)
-
-/**
- * Whether a top-level tab currently shows the bar. Detail, inventory and both editors are
- * compose state inside the single products destination, so [isTopLevel] cannot see them —
- * ProductsRoute writes this and BrandoraRoot reads it. Reset to true when leaving products.
- *
- * Phase 3 removes this once product detail becomes a real navigation destination.
- */
-val LocalBottomBarVisible = staticCompositionLocalOf<MutableState<Boolean>> { DefaultBottomBarVisible }
 
 @Composable
 fun AppBottomBar(nav: NavHostController) {
