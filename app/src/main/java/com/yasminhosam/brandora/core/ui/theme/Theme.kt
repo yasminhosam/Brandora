@@ -36,6 +36,7 @@ fun BrandoraTheme(
                 display = NotoSansArabicFamily,
                 body = NotoSansArabicFamily,
                 lineHeightScale = 1.1f,
+                letterSpacingEnabled = false,
             )
         } else {
             brandoraTypography()
@@ -44,7 +45,11 @@ fun BrandoraTheme(
 
     val typeTokens = remember(isArabic) {
         if (isArabic) {
-            brandoraTypeTokens(body = NotoSansArabicFamily, lineHeightScale = 1.1f)
+            brandoraTypeTokens(
+                body = NotoSansArabicFamily,
+                lineHeightScale = 1.1f,
+                letterSpacingEnabled = false,
+            )
         } else {
             brandoraTypeTokens()
         }

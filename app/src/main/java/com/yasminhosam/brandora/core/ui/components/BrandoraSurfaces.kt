@@ -125,7 +125,6 @@ fun BrandoraSectionHeader(
 // ---------------------------------------------------------------------------
 // Ledger row: the single row primitive for orders, products, customers, chats.
 // ---------------------------------------------------------------------------
-
 @Composable
 fun BrandoraLedgerRow(
     title: String,
@@ -156,19 +155,16 @@ fun BrandoraLedgerRow(
                 Spacer(Modifier.width(BrandoraSpacing.space4))
             }
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = scheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (badge != null) {
-                        Spacer(Modifier.width(BrandoraSpacing.space3))
-                        badge()
-                    }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (badge != null) {
+                    Spacer(Modifier.height(BrandoraSpacing.space2))
+                    badge()
                 }
                 if (subtitle != null) {
                     Text(

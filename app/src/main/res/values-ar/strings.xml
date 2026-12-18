@@ -248,7 +248,7 @@
     <string name="pm_details">التفاصيل</string>
     <string name="pm_images">صور المنتج</string>
     <string name="pm_images_hint">حتى 5 صور للمنتج. الأولى رئيسية. الصور لا ترتبط بالمتغيرات أو اللون أو المقاس.</string>
-    <string name="pm_no_images">لا توجد صور. احفظ المنتج أولًا ثم أضف صوره هنا.</string>
+    <string name="pm_no_images">لا توجد صور بعد. أضف الصور باستخدام الزر بالأسفل.</string>
     <string name="pm_main">الصورة الرئيسية</string>
     <string name="pm_make_main">اجعلها رئيسية</string>
     <string name="pm_up">للأعلى</string>
@@ -612,6 +612,8 @@
     <string name="home_action_profile">الملف الشخصي</string>
     <string name="dashboard_totals">الإجماليات الحالية</string>
     <string name="dashboard_orders">الطلبات</string>
+    <string name="dashboard_sold_orders">الطلبات المباعة</string>
+    <string name="dashboard_sold_orders_caption">المبيعات المكتملة فقط؛ لا تشمل الطلبات المعلّقة.</string>
     <string name="dashboard_catalog">الكتالوج</string>
     <string name="dashboard_attention">يحتاج انتباهك</string>
     <string name="dashboard_all_orders">كل الطلبات</string>

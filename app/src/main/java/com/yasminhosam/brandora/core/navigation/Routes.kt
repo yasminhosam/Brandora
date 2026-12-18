@@ -23,7 +23,8 @@ object Routes {
     const val DASHBOARD = "dashboard"
     // Orders is the nested graph route and the tab route; the bar stays visible on detail.
     const val ORDERS = "orders"
-    const val ORDERS_LIST = "orders/list"
+    const val ORDERS_LIST = "orders/list?filter={filter}"
+    const val ORDERS_LIST_PATH = "orders/list"
     const val ORDER_DETAIL = "orders/{orderId}"
     const val ORDER_CREATE = "orders/new/{messageId}?conversationId={conversationId}"
     const val ORDER_EDIT = "orders/edit/{orderId}"
@@ -72,6 +73,10 @@ object Routes {
     const val CUSTOMER_DETAIL = "customers/detail/{customerId}"
 
     fun customer(customerId: String) = "customers/detail/$customerId"
+
+    fun ordersList(filter: String? = null) =
+        if (filter.isNullOrBlank()) ORDERS_LIST_PATH
+        else "$ORDERS_LIST_PATH?filter=${URLEncoder.encode(filter, Charsets.UTF_8.name())}"
 
     fun order(orderId: String) = "orders/$orderId"
 

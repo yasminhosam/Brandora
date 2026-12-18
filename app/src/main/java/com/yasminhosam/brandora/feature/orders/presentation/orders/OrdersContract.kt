@@ -12,7 +12,14 @@ enum class OrdersFilter(val status: OrderStatus?) {
     PENDING_APPROVAL(OrderStatus.PENDING_APPROVAL),
     IN_PROGRESS(OrderStatus.IN_PROGRESS),
     COMPLETED(OrderStatus.COMPLETED),
-    CANCELLED(OrderStatus.CANCELLED)
+    CANCELLED(OrderStatus.CANCELLED);
+
+    companion object {
+        const val FILTER_ARG = "filter"
+
+        fun fromRoute(value: String?): OrdersFilter =
+            entries.firstOrNull { it.name == value } ?: ALL
+    }
 }
 
 sealed interface OrdersEvent : UiEvent {

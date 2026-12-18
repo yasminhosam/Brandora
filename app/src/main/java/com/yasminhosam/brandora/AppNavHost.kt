@@ -39,6 +39,7 @@ import com.yasminhosam.brandora.feature.home.presentation.HomeScreen
 import com.yasminhosam.brandora.feature.home.presentation.HomeViewModel
 import com.yasminhosam.brandora.feature.inbox.presentation.navigation.inboxGraph
 import com.yasminhosam.brandora.feature.orders.presentation.navigation.ordersGraph
+import com.yasminhosam.brandora.feature.orders.presentation.orders.OrdersFilter
 import com.yasminhosam.brandora.feature.products.presentation.navigation.productsGraph
 import com.yasminhosam.brandora.feature.settings.presentation.navigation.settingsScreen
 import com.yasminhosam.brandora.feature.profile.presentation.navigation.profileScreen
@@ -58,6 +59,16 @@ fun AppNavHost(
     val importDoneMessage = stringResource(R.string.import_success)
     val resetDoneMessage = stringResource(R.string.reset_done)
     val workingHoursSavedMessage = stringResource(R.string.working_hours_saved)
+
+    fun openOrders(filter: OrdersFilter? = null) {
+        // Dashboard/Home "View orders" is a fresh entry point: drop any saved Orders
+        // filter state and let the route argument seed the new OrdersViewModel.
+        nav.clearBackStack(Routes.ORDERS)
+        nav.navigate(Routes.ordersList(filter?.name)) {
+            popUpTo(Routes.HOME) { saveState = true }
+            launchSingleTop = true
+        }
+    }
 
     NavHost(nav, startDestination = startDestination, modifier = modifier) {
 
@@ -193,13 +204,7 @@ fun AppNavHost(
                 state = state,
                 onEvent = viewModel::onEvent,
                 onOrderClick = { orderId -> nav.navigate(Routes.order(orderId)) },
-                onOrdersClick = {
-                    nav.navigate(Routes.ORDERS) {
-                        popUpTo(Routes.HOME) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onOrdersClick = { openOrders() },
                 onChatsClick = { nav.navigate(Routes.INBOX_GRAPH) },
                 onImportClick = { nav.navigate(Routes.importGraph()) },
                 onWorkingHoursClick = { nav.navigate(Routes.workingHours()) },
@@ -214,20 +219,16 @@ fun AppNavHost(
             DashboardScreen(
                 state = state,
                 onEvent = viewModel::onEvent,
-                onOrdersClick = {
-                    nav.navigate(Routes.ORDERS) {
-                        popUpTo(Routes.HOME) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onOrdersClick = { openOrders() },
+                onSoldOrdersClick = { openOrders(OrdersFilter.COMPLETED) },
                 onProductsClick = {
                     nav.navigate(Routes.PRODUCTS) {
                         popUpTo(Routes.HOME) { saveState = true }
                         launchSingleTop = true
                         restoreState = true
                     }
-                }
+                },
+                onProductClick = { productId -> nav.navigate(Routes.product(productId)) }
             )
         }
 

@@ -16,4 +16,11 @@ class RoutesTest {
             Routes.resetPassword("a&b#c@example.com")
         )
     }
+
+    @Test
+    fun `orders list route carries an optional filter`() {
+        assertEquals("orders/list", Routes.ordersList())
+        assertEquals("orders/list", Routes.ordersList(null))
+        assertEquals("orders/list?filter=COMPLETED", Routes.ordersList("COMPLETED"))
+    }
 }

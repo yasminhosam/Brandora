@@ -321,8 +321,24 @@ constructor(
                     }
             }
             is ProductsEvent.CreateCategory ->
-                use(categories.create(b, event.name)) { c ->
-                    setState { copy(categories = (categories + c).distinctBy { it.id }) }
+                use(categories.create(b, event.name)) { created ->
+                    setState {
+                        copy(
+                            categories = (categories + created).distinctBy { it.id },
+                            categoriesLoaded = true,
+                        )
+                    }
+                    // Reconcile with the server list so the new category also survives
+                    // navigation away and back (cached categories are not re-fetched).
+                    use(categories.list(b)) { page ->
+                        setState {
+                            copy(
+                                categories = (page.items + created).distinctBy { it.id },
+                                categoryPage = page.pagination,
+                                categoriesLoaded = true,
+                            )
+                        }
+                    }
                 }
             is ProductsEvent.RenameCategory ->
                 use(categories.rename(b, event.id, event.name)) { updated ->
@@ -332,7 +348,19 @@ constructor(
                 }
             is ProductsEvent.DeleteCategory ->
                 use(categories.delete(b, event.id)) {
-                    setState { copy(categories = categories.filterNot { it.id == event.id }) }
+                    // The delete is committed; a failed reload must only refresh, not delete again.
+                    failedEvent = ProductsEvent.Refresh
+                    // Deleting the category that is currently filtering the browse list would
+                    // leave the screen on a filter that no longer exists. Return to All and
+                    // reload the unfiltered first page instead.
+                    val wasSelected = uiState.value.filter == CategoryFilter.Category(event.id)
+                    setState {
+                        copy(
+                            categories = categories.filterNot { it.id == event.id },
+                            filter = if (wasSelected) CategoryFilter.All else filter,
+                        )
+                    }
+                    if (wasSelected) refreshList(b, CategoryFilter.All)
                 }
             is ProductsEvent.SaveVariant -> {
                 val p = uiState.value.selected ?: return
