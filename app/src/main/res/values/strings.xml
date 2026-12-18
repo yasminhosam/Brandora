@@ -249,7 +249,7 @@
     <string name="pm_details">Details</string>
     <string name="pm_images">Product images</string>
     <string name="pm_images_hint">Up to 5 images per product. The first image is Main. Images do not depend on variants, color or size.</string>
-    <string name="pm_no_images">No images. Save a product first, then add its photos here.</string>
+    <string name="pm_no_images">No images yet. Add photos using the button below.</string>
     <string name="pm_main">Main image</string>
     <string name="pm_make_main">Set Main</string>
     <string name="pm_up">Earlier</string>
@@ -613,6 +613,8 @@
     <string name="home_action_profile">Profile</string>
     <string name="dashboard_totals">Current totals</string>
     <string name="dashboard_orders">Orders</string>
+    <string name="dashboard_sold_orders">Sold orders</string>
+    <string name="dashboard_sold_orders_caption">Completed sales only; pending orders are not included.</string>
     <string name="dashboard_catalog">Catalog</string>
     <string name="dashboard_attention">Attention</string>
     <string name="dashboard_all_orders">All orders</string>

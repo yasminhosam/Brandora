@@ -163,11 +163,13 @@ internal fun ProductsBrowseScreen(
                     }
                 }
                 Spacer(Modifier.height(BrandoraSpacing.space3))
-                ProductError(
-                    state = state,
-                    onRetry = { event(ProductsEvent.Retry) },
-                    modifier = Modifier.padding(horizontal = BrandoraSpacing.phoneGutter),
-                )
+                if (!manageSheet) {
+                    ProductError(
+                        state = state,
+                        onRetry = { event(ProductsEvent.Retry) },
+                        modifier = Modifier.padding(horizontal = BrandoraSpacing.phoneGutter),
+                    )
+                }
                 PullToRefreshBox(
                     isRefreshing = state.busy && state.items.isNotEmpty(),
                     onRefresh = { event(ProductsEvent.Refresh) },

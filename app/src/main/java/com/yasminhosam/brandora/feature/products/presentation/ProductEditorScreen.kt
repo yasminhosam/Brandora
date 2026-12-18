@@ -98,8 +98,9 @@ internal fun ProductEditor(
         rememberSaveable(p?.id) { mutableStateOf(p?.options?.isNotEmpty() ?: false) }
     var saveAttempted by rememberSaveable { mutableStateOf(false) }
     var categoryName by rememberSaveable { mutableStateOf("") }
-    // A2: options lock once any variant exists — expansions are fine, removals are not.
-    val locked = p != null && p.variantsPagination.totalCount > 0
+    // Only options that already exist (and are selected by variants) are locked. A product
+    // without options keeps a default variant, and that must not block turning options on.
+    val locked = p != null && p.options.isNotEmpty() && p.variantsPagination.totalCount > 0
     val definitions = if (hasOptions) ProductRules.definitions(options) else emptyMap<String, List<String>>()
     // Nothing is discarded without asking: the draft is compared against the saved product
     // (or an empty form in create mode), including a half-typed new category.

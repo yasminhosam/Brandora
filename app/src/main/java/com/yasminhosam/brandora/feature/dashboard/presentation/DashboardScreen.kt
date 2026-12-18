@@ -1,6 +1,7 @@
 package com.yasminhosam.brandora.feature.dashboard.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,7 +70,9 @@ fun DashboardScreen(
     state: DashboardUiState,
     onEvent: (DashboardEvent) -> Unit,
     onOrdersClick: () -> Unit,
+    onSoldOrdersClick: () -> Unit,
     onProductsClick: () -> Unit,
+    onProductClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onEvent(DashboardEvent.ScreenResumed) }
@@ -107,6 +110,7 @@ fun DashboardScreen(
                     title = stringResource(R.string.dashboard_title),
                     eyebrow = "BRANDORA",
                     supporting = stringResource(R.string.dashboard_subtitle),
+                    gradient = true,
                     actions = {
                         if (state.isRefreshing) {
                             Box(
@@ -201,7 +205,7 @@ fun DashboardScreen(
                                     )
                                 },
                             )
-                            SummaryCard(data)
+                            SummaryCard(data = data, onSoldOrdersClick = onSoldOrdersClick)
 
                             if (products.isEmpty()) {
                                 Spacer(Modifier.height(BrandoraSpacing.space6))
@@ -255,6 +259,7 @@ fun DashboardScreen(
                                     style = BrandoraTheme.type.moneyM,
                                 )
                             },
+                            onClick = { onProductClick(product.productId) },
                             showDivider = index < products.lastIndex,
                             dividerStartInset = rankInset,
                         )
@@ -270,12 +275,15 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun SummaryCard(data: DashboardData) {
+private fun SummaryCard(
+    data: DashboardData,
+    onSoldOrdersClick: () -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
 
     BrandoraCard {
         StatRow(
-            label = stringResource(R.string.dashboard_orders),
+            label = stringResource(R.string.dashboard_sold_orders),
             value = {
                 BrandoraQuantity(
                     value = data.kpis.totalSales.value,
@@ -283,6 +291,8 @@ private fun SummaryCard(data: DashboardData) {
                 )
             },
             changePct = data.kpis.totalSales.changePct,
+            caption = stringResource(R.string.dashboard_sold_orders_caption),
+            onClick = onSoldOrdersClick,
         )
         HorizontalDivider(
             modifier = Modifier.padding(vertical = BrandoraSpacing.space3),
@@ -329,17 +339,32 @@ private fun StatRow(
     label: String,
     value: @Composable () -> Unit,
     changePct: Double? = null,
+    caption: String? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (caption != null) {
+                Spacer(Modifier.height(BrandoraSpacing.space1))
+                Text(
+                    text = caption,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Spacer(Modifier.width(BrandoraSpacing.space4))
         Column(horizontalAlignment = Alignment.End) {
             value()
@@ -424,7 +449,9 @@ private fun DashboardScreenPreview() {
             ),
             onEvent = {},
             onOrdersClick = {},
-            onProductsClick = {}
+            onSoldOrdersClick = {},
+            onProductsClick = {},
+            onProductClick = {}
         )
     }
 }

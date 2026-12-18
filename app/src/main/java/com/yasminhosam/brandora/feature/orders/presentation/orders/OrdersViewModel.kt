@@ -1,5 +1,6 @@
 package com.yasminhosam.brandora.feature.orders.presentation.orders
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.yasminhosam.brandora.core.base.BaseViewModel
 import com.yasminhosam.brandora.core.network.ApiResult
@@ -13,8 +14,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class OrdersViewModel @Inject constructor(
-    private val getOrders: GetOrdersUseCase
-) : BaseViewModel<OrdersUiState, OrdersEvent, OrdersEffect>(OrdersUiState()) {
+    private val getOrders: GetOrdersUseCase,
+    savedStateHandle: SavedStateHandle,
+) : BaseViewModel<OrdersUiState, OrdersEvent, OrdersEffect>(
+    OrdersUiState(
+        filter = OrdersFilter.fromRoute(savedStateHandle.get<String>(OrdersFilter.FILTER_ARG))
+    )
+) {
 
     // Only one request runs at a time; a filter change cancels the previous one so a slow
     // response for the old filter can never overwrite the new list.

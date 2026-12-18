@@ -81,36 +81,49 @@ internal fun ProductError(
     }
 }
 
-/** Product sale state as a badge; renders nothing while the product is sellable. */
+/** Product lifecycle state is always shown, plus a warning when it is not sellable. */
 @Composable
 internal fun ProductStatusBadge(product: Product, modifier: Modifier = Modifier) {
     val semantic = BrandoraTheme.semantic
-    when {
-        !product.isActive ->
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(BrandoraSpacing.space2),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (product.isActive) {
+            BrandoraStatusBadge(
+                text = stringResource(R.string.pm_active),
+                tone = semantic.success,
+            )
+        } else {
             BrandoraStatusBadge(
                 text = stringResource(R.string.pm_inactive),
-                tone = semantic.neutral,
-                modifier = modifier,
+                tone = semantic.inactive,
             )
-        !product.isSellable ->
+        }
+        if (product.isActive && !product.isSellable) {
             BrandoraStatusBadge(
                 text = stringResource(R.string.pm_not_sellable),
                 tone = semantic.warning,
-                modifier = modifier,
             )
+        }
     }
 }
 
-/** Inactive variants are a lifecycle state, so they read as a neutral pill, not an error. */
+/** Active and inactive variants both carry a lifecycle pill. */
 @Composable
 internal fun VariantStatusBadge(variant: Variant, modifier: Modifier = Modifier) {
-    if (!variant.isActive) {
-        BrandoraStatusBadge(
-            text = stringResource(R.string.pm_inactive),
-            tone = BrandoraTheme.semantic.neutral,
-            modifier = modifier,
-        )
-    }
+    BrandoraStatusBadge(
+        text = stringResource(
+            if (variant.isActive) R.string.pm_active else R.string.pm_inactive,
+        ),
+        tone = if (variant.isActive) {
+            BrandoraTheme.semantic.success
+        } else {
+            BrandoraTheme.semantic.neutral
+        },
+        modifier = modifier,
+    )
 }
 
 /** Out-of-stock quantities read red; anything else keeps the default text color. */

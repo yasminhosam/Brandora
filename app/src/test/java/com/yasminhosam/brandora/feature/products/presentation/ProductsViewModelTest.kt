@@ -445,6 +445,22 @@ class ProductsViewModelTest {
         }
 
     @Test
+    fun `deleting the selected category returns the browse filter to all`() =
+        runTest(scheduler) {
+            val f = Fake()
+            f.categoryItems = listOf(Category("c1", "Dates"), Category("c2", "Nuts"))
+            val v = vm(f, Business("b"))
+            v.onEvent(ProductsEvent.Categories)
+            v.onEvent(ProductsEvent.Filter("c1"))
+            assertEquals(CategoryFilter.Category("c1"), v.uiState.value.filter)
+
+            v.onEvent(ProductsEvent.DeleteCategory("c1"))
+            assertEquals(CategoryFilter.All, v.uiState.value.filter)
+            assertEquals(listOf("c2"), v.uiState.value.categories.map { it.id })
+            assertNull(v.uiState.value.error)
+        }
+
+    @Test
     fun `back closes the inventory screen before leaving the product`() =
         runTest(scheduler) {
             val f = Fake()

@@ -18,10 +18,15 @@ import com.yasminhosam.brandora.feature.orders.presentation.detail.OrderDetailVi
 import com.yasminhosam.brandora.feature.orders.presentation.form.OrderFormEffect
 import com.yasminhosam.brandora.feature.orders.presentation.form.OrderFormScreen
 import com.yasminhosam.brandora.feature.orders.presentation.form.OrderFormViewModel
+import com.yasminhosam.brandora.feature.orders.presentation.orders.OrdersFilter
 import com.yasminhosam.brandora.feature.orders.presentation.orders.OrdersScreen
 import com.yasminhosam.brandora.feature.orders.presentation.orders.OrdersViewModel
 
 private val orderIdArg = navArgument(ApiParams.PATH_ORDER_ID) { type = NavType.StringType }
+private val ordersFilterArg = navArgument(OrdersFilter.FILTER_ARG) {
+    type = NavType.StringType
+    defaultValue = OrdersFilter.ALL.name
+}
 private val messageIdArg = navArgument(ApiParams.PATH_MESSAGE_ID) { type = NavType.StringType }
 private val conversationIdArg = navArgument(ApiParams.CONVERSATION_ID) {
     type = NavType.StringType
@@ -35,7 +40,7 @@ private val conversationIdArg = navArgument(ApiParams.CONVERSATION_ID) {
 fun NavGraphBuilder.ordersGraph(nav: NavHostController) {
     navigation(startDestination = Routes.ORDERS_LIST, route = Routes.ORDERS) {
 
-        composable(Routes.ORDERS_LIST) {
+        composable(Routes.ORDERS_LIST, arguments = listOf(ordersFilterArg)) {
             val viewModel: OrdersViewModel = hiltViewModel()
             val state by viewModel.uiState.collectAsStateWithLifecycle()
 
